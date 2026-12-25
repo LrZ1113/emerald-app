@@ -9,4 +9,4 @@
 
 個人資料只存在使用者的手機裡，不會進到這個程式庫。備份檔（`emerald-日期.json`）含有私人行程，請不要放進來。
 
-字體 Fahkwang 採 SIL Open Font License，見 `FONT-LICENSE.txt`。
+字體：英文與數字是原創的 EMERALD Sans；中文是仙人掌明體（Cactus Classical Serif，SIL Open Font License，見 `fonts/cactus/LICENSE.txt`）。
