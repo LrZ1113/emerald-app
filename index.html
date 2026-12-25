@@ -81,12 +81,12 @@ nav button[aria-current=true]:before{content:"";position:absolute;top:-1px;left:
 .chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}.chip[aria-pressed=true] i{box-shadow:0 0 0 1.5px var(--paper)}
 .chip.plain{padding:6px 14px}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
-.spc{border-radius:0;aspect-ratio:1/1.618034;position:relative;overflow:hidden;display:grid;place-items:center;align-content:center;gap:8px;font-size:13px;color:#111;width:100%}
+.spc{border-radius:5%;isolation:isolate;aspect-ratio:1;position:relative;overflow:hidden;display:grid;place-items:center;align-content:center;gap:8px;font-size:13px;color:#111;width:100%}
 .gold{background:linear-gradient(135deg,#8f6b2a 0%,#d9b866 22%,#fff3c9 42%,#caa048 58%,#9a7430 78%,#e3c67c 100%)}.silver{background:linear-gradient(135deg,#7d858c 0%,#cfd5da 22%,#ffffff 42%,#b3bac0 58%,#858d94 78%,#dde1e5 100%)}.rose{background:linear-gradient(135deg,#9a5f4e 0%,#dca28f 22%,#ffe6dc 42%,#cd8d79 58%,#a2674f 78%,#ebb9a8 100%)}
 .spc::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-100%);animation:glint 7s ease-in-out infinite}.spc:nth-child(2)::after{animation-delay:.25s}.spc:nth-child(3)::after{animation-delay:.5s}
 .spc img,.spc span{z-index:1}
 @keyframes glint{0%{transform:translateX(-100%)}28%,100%{transform:translateX(100%)}}
-.spc img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:cover;border-radius:0}
+.spc img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:cover;border-radius:3%}
 .spc span{position:relative}.spc.has.up1 img{height:calc(100% - 38px)}.spc.has span{position:absolute;bottom:5px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-bottom:1px solid var(--line);margin:21px 0 34px}
 .seg button{min-height:46px;color:var(--soft)}.seg button[aria-pressed=true]{color:var(--ink);box-shadow:0 1px 0 var(--em),inset 0 -1px 0 var(--em)}
@@ -143,6 +143,7 @@ const tick=()=>{const d=new Date;TODAY=K(d);NOW=d.getHours()*60+d.getMinutes()},
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const SW=['#d8322a','#ec7a2d','#f2b705','#f6dc6b','#a9b84a','#2f7d5b','#5fa8a0','#8bb8d4','#1f4e9e','#16305f','#5b4a8a','#a65a8f','#e59aa6','#8a6648'];
 const SPN={gold:['金色方塊','這個月最開心的瞬間'],silver:['銀色方塊','和好友一起完成'],rose:['玫瑰金方塊','和家人伴侶最重要的時刻']};
+const rr=(x,X,Y,s,r)=>x.roundRect?x.roundRect(X,Y,s,s,r):x.rect(X,Y,s,s);
 const SPC={gold:'#c2a057',silver:'#aab2b9',rose:'#c48f7f'};
 const SPG={gold:'#8f6b2a #d9b866 #fff3c9 #caa048 #9a7430 #e3c67c',silver:'#7d858c #cfd5da #ffffff #b3bac0 #858d94 #dde1e5',rose:'#9a5f4e #dca28f #ffe6dc #cd8d79 #a2674f #ebb9a8'},SPAT=[0.0,0.22,0.42,0.58,0.78,1.0];
 tick();
@@ -214,7 +215,7 @@ function picture(kind,key,o={}){CP=o.bare&&DK?DARK:LIGHT;
  const H=Math.round(head+spH+rows*(s+g)-g+(names.length?ly+66+40:0)+(o.bare?0:140)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  if(!o.bare){x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#111';x.textBaseline='alphabetic';x.font='88px '+SERIF;x.fillText(kind=='day'?label(key):kind=='week'?label(key)+' 這一週':monName(key),P,140);x.font='40px '+FONT;x.fillStyle='#666';x.fillText(`收集了 ${list.filter(Boolean).length} 個方塊`,P,196)}
  let y=head;
- if(sp){['gold','silver','rose'].forEach((k,i)=>{const X=P+i*(spS+24),v=sp[k]||{};const gr=x.createLinearGradient(X,y,X+spS,y+spS);SPG[k].split(' ').forEach((c,j)=>gr.addColorStop(SPAT[j],c));x.fillStyle=gr;x.beginPath();x.rect(X,y,spS,spS);x.fill();const im=img(v.img);if(im){x.save();x.beginPath();x.rect(X+14,y+14,spS-28,spS-28);x.clip();const z=Math.min(im.naturalWidth,im.naturalHeight);x.drawImage(im,(im.naturalWidth-z)/2,(im.naturalHeight-z)/2,z,z,X+14,y+14,spS-28,spS-28);x.restore()}});y+=spH}
+ if(sp){['gold','silver','rose'].forEach((k,i)=>{const X=P+i*(spS+24),v=sp[k]||{};const gr=x.createLinearGradient(X,y,X+spS,y+spS);SPG[k].split(' ').forEach((c,j)=>gr.addColorStop(SPAT[j],c));x.fillStyle=gr;x.beginPath();rr(x,X,y,spS,spS*.05);x.fill();const im=img(v.img);if(im){x.save();x.beginPath();rr(x,X+14,y+14,spS-28,spS*.03);x.clip();const z=Math.min(im.naturalWidth,im.naturalHeight);x.drawImage(im,(im.naturalWidth-z)/2,(im.naturalHeight-z)/2,z,z,X+14,y+14,spS-28,spS-28);x.restore()}});y+=spH}
  for(let i=0;i<(o.time||o.cells?total:list.length);i++){const r=i/cols|0;block(x,list[i],P+lab+(i%cols)*(s+g),y+r*(s+g),s);if(lab&&i%cols==0&&(kind=='week'?r%2==0:r%5==0)){x.fillStyle=CP.soft;x.font=(kind=='week'?47:40)+'px '+FONT;x.fillText(kind=='week'?WD[D(ks[r/2]).getDay()]:r+1,P,y+r*(s+g)+s*.5+15)}}
  y+=rows*(s+g)-g+40;
  leg.forEach(([a,X,Y])=>{block(x,col(a),X,y+Y,46);x.fillStyle='#111';x.font='38px '+FONT;x.fillText(nm(a),X+58,y+Y+38)});
@@ -307,7 +308,7 @@ settings(){const s=S.set;return`${top('設定')}<h2>外觀</h2><div class="seg" 
  <label class="f">睡眠顏色</label><div class="seg" style="margin:0"><button data-a="sc:white" aria-pressed="${s.sc=='white'}">白色</button><button data-a="sc:black" aria-pressed="${s.sc=='black'}">黑色</button></div>
  <h2 style="margin:34px 0 13px">隱私與備份</h2><p>方塊、照片、行程和睡眠都只存在這支手機。按下分享時，才會產生一張圖片讓你傳出去。</p><div class="row" style="margin-top:12px"><button class="btn alt" style="flex:1" data-a="backup">備份成檔案</button><label class="btn alt" style="flex:1;text-align:center;cursor:pointer;position:relative">從備份還原<input type="file" id="rs" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;width:100%"></label></div><button class="btn alt w" style="margin-top:12px" data-a="reset">${ui.sure?'再按一次，清除所有紀錄':'清除所有紀錄'}</button>`},
 special(){const{m,q}=ui.sheet,v=SP(m)[q],f=ui.f;return`${top(SPN[q][0])}<p class="muted" style="margin-bottom:12px">${monName(m)}唯一的一塊，留給${SPN[q][1]}。</p>
- <label class="spc ${q}${f.img?' has up1':''}" style="aspect-ratio:1.618034;cursor:pointer;font-size:16px">${f.img?`<img alt="你放的照片" src="${esc(src(f.img))}">`:''}<span>${f.img?'換一張照片':'點這裡放照片'}</span><input type="file" id="ph" accept="image/*" style="position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer" aria-label="上傳照片"></label>
+ <label class="spc ${q}${f.img?' has up1':''}" style="width:61.8%;margin:0 auto;cursor:pointer;font-size:16px">${f.img?`<img alt="你放的照片" src="${esc(src(f.img))}">`:''}<span>${f.img?'換一張照片':'點這裡放照片'}</span><input type="file" id="ph" accept="image/*" style="position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer" aria-label="上傳照片"></label>
  <label class="f" for="stx">寫幾句話</label><textarea id="stx" data-f="txt" rows="3" maxlength="120" placeholder="發生了什麼事？">${esc(f.txt)}</textarea>
  ${q=='silver'?`<label class="f" for="sfr">和誰一起？</label><input type="text" id="sfr" data-f="fr" maxlength="12" value="${esc(f.fr)}" placeholder="好友的名字">`:''}
  <button class="btn w" style="margin-top:21px" data-a="spsave">存好</button><p style="margin-top:12px;display:flex;justify-content:center">${lock('只有自己看得到')}</p>`},
