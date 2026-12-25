@@ -86,13 +86,14 @@ window.G = (() => {
         fields: 'nextPageToken,items(iCalUID,status,summary,start,end,eventType,attendees(self,responseStatus))',
       }, 'items');
       for (const e of l) {
-        if (!e.start?.dateTime || !e.end?.dateTime) continue; // 整天的活動不佔方塊
         if (e.status === 'cancelled' || e.eventType === 'workingLocation' || e.eventType === 'birthday') continue;
         if (e.attendees?.some(a => a.self && a.responseStatus === 'declined')) continue;
-        const s = Date.parse(e.start.dateTime), f = Date.parse(e.end.dateTime), k = e.iCalUID + s;
+        const all = !!e.start?.date; // 整天的活動只列在行事曆，不佔方塊
+        const at = t => Date.parse(t?.dateTime || t?.date + 'T00:00');
+        const s = at(e.start), f = at(e.end), k = e.iCalUID + s;
         if (!(f > s) || seen.has(k)) continue;
         seen.add(k);
-        out.push({ n: (e.summary || '忙碌').trim(), s, e: f });
+        out.push({ n: (e.summary || '忙碌').trim(), s, e: f, ...(all && { all }) });
       }
     }
     return out;

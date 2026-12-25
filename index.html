@@ -55,7 +55,13 @@ nav button[aria-current=true]:before{content:"";position:absolute;top:-1px;left:
 .face{position:relative;display:grid;grid-template-rows:minmax(0,1.618034fr) minmax(0,1fr);min-height:max(calc(100% + 55px),734px);margin:0 calc(var(--m)*-1);padding:0 var(--m)}
 #view.today{padding-top:0}
 .up{display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(34px + env(safe-area-inset-top))}
-.head{display:flex;align-items:center;gap:13px}.head>button:first-child{display:flex;align-items:center;gap:13px;text-align:left;flex:1;line-height:1.5;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.head{display:flex;align-items:center;gap:13px}.head>button:first-child>*{pointer-events:none}.win{transition:transform .5s ease-out}.hold .win{transform:scale(.944)}
+/* APP 內建行事曆 */
+.mon{display:grid;grid-template-columns:repeat(7,1fr);margin:13px 0 34px}.mon>span{text-align:center;font-size:13px;line-height:34px;color:var(--soft)}
+.mon button{min-height:46px;display:grid;justify-items:center;align-content:center;gap:5px;font-size:16px;line-height:21px}.mon button:disabled{visibility:hidden}.mon .now{font-weight:700;text-decoration:underline;text-underline-offset:3px}.mon button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.mon u{display:flex;gap:3px;height:5px}.mon u i{width:5px;height:5px}.mon u i.white{box-shadow:0 0 0 .5px var(--ink)}.mon [aria-pressed=true] u i{box-shadow:0 0 0 .5px var(--paper)}
+.evs .timer{padding:8px 0;gap:13px}.evs .q{width:13px;height:34px;flex:none}.evs .q.white{box-shadow:inset 0 0 0 1px var(--ink)}
+.head>button:first-child{display:flex;align-items:center;gap:13px;text-align:left;flex:1;line-height:1.5;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .win{display:flex;border:1px solid var(--ink);padding:3px;gap:3px}.win b{width:34px;height:55px;display:grid;place-items:center;background:var(--ink);color:var(--paper);font:700 34px/1 var(--serif)}
 .low{display:flex;flex-direction:column;justify-content:space-between;padding:34px 0}
 .pair{display:grid;grid-template-columns:1.618034fr 1fr;align-items:center}.pair>button{text-align:left;line-height:1.5}.pair .nx{font-size:21px;display:block;margin:5px 0}
@@ -83,11 +89,22 @@ nav button[aria-current=true]:before{content:"";position:absolute;top:-1px;left:
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
 .spc{border-radius:5%;isolation:isolate;aspect-ratio:1;position:relative;overflow:hidden;display:grid;place-items:center;align-content:center;gap:8px;font-size:13px;color:#111;width:100%}
 .gold{background:linear-gradient(135deg,#8f6b2a 0%,#d9b866 22%,#fff3c9 42%,#caa048 58%,#9a7430 78%,#e3c67c 100%)}.silver{background:linear-gradient(135deg,#7d858c 0%,#cfd5da 22%,#ffffff 42%,#b3bac0 58%,#858d94 78%,#dde1e5 100%)}.rose{background:linear-gradient(135deg,#9a5f4e 0%,#dca28f 22%,#ffe6dc 42%,#cd8d79 58%,#a2674f 78%,#ebb9a8 100%)}
-.spc img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:cover;border-radius:3%}label.spc img{height:calc(100% - 42px)}
 .spc::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-100%);animation:glint 7s ease-in-out infinite}.spc:nth-child(2)::after{animation-delay:.25s}.spc:nth-child(3)::after{animation-delay:.5s}
-.spc img,.spc span{z-index:1}
 @keyframes glint{0%{transform:translateX(-100%)}28%,100%{transform:translateX(100%)}}
-.spc span{position:relative}.spc.has span{position:absolute;bottom:5px}
+/* 相框：金屬 7.29%、襯紙 4.51%（1.618:1），照片 76.4% */
+.mat,.pane{position:absolute;z-index:1;inset:7.29%;background:var(--paper);box-shadow:0 0 0 .5px rgba(0,0,0,.45),inset 0 1px 2px rgba(0,0,0,.28)}.pane{inset:11.8%;background:var(--empty);box-shadow:0 0 0 .5px rgba(0,0,0,.2);display:grid;place-items:center;color:var(--soft);font-size:13px;font-style:normal;text-align:center}
+.pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* 揭曉動畫：只動 transform 和 opacity，時間軸在 reveal() */
+#rv{position:absolute;inset:0;z-index:60;overflow:hidden;color:#f2f2f2;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}#rv>*{position:absolute}
+#rv .bg{inset:0;background:#0a0a0a}#rv .halo{left:50%;top:42%;width:680px;height:680px;margin:-340px;background:radial-gradient(closest-side,var(--g),transparent);opacity:0}#rv .flash{left:50%;top:42%;width:1100px;height:1100px;margin:-550px;background:radial-gradient(closest-side,#fff 0,var(--g) 34%,transparent 100%);opacity:0}
+#rv svg{left:50%;top:42%;width:min(100%,390px);aspect-ratio:1;transform:translate(-50%,-50%);overflow:visible}#rv line{stroke:var(--g);stroke-width:2;opacity:0}
+#rv .stage{left:50%;top:42%;width:min(61.8%,241px);aspect-ratio:1;transform:translate(-50%,-50%);perspective:890px}#rv .card{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform}
+#rv .card>*{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}#rv .front{transform:rotateY(180deg)}#rv .spc::after{animation:none}#rv .spc .lt{position:absolute;z-index:3;inset:0;background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.8) 50%,transparent 66%);transform:translateX(-100%)}
+#rv .bit{left:50%;top:42%;width:8px;height:8px;margin:-4px;background:var(--g);opacity:0}#rv .cap{left:0;right:0;top:calc(42% + 160px);text-align:center;opacity:0;padding:0 34px}#rv .cap b{display:block;font:400 34px/1.2 var(--serif);margin-bottom:8px}#rv .cap span{font-size:13px;color:#bdbdbd}#rv .cap p{margin-top:13px;color:#f2f2f2}#rv .skip{left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:#bdbdbd}
+/* 相框背面：霧面金屬，字是刻進去的 */
+.back::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.24)}.eng{position:absolute;z-index:1;inset:8%;display:grid;align-content:center;justify-items:center;text-align:center;line-height:1.55;overflow-wrap:anywhere;color:#2b1e06;text-shadow:0 1px 0 rgba(255,255,255,.6),0 -.5px 0 rgba(0,0,0,.35)}.eng>div{white-space:pre-wrap;text-wrap:balance}.eng>.ln{white-space:pre}.silver .eng{color:#191e23}.rose .eng{color:#32130b}.eng.no{font-size:13px;text-shadow:none}
+.eng i{position:absolute;left:0;top:0;opacity:0;pointer-events:none}.spk{width:3px;height:3px;margin:-1.5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 3px #fff,0 0 21px 8px rgba(255,255,255,.55)}.chp{width:2px;height:2px;background:#fff}
+.flip{width:61.8%;aspect-ratio:1;margin:21px auto 0;perspective:890px}.flip>div{position:relative;width:100%;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .8s cubic-bezier(.45,0,.25,1)}.flip.on>div{transform:rotateY(180deg)}.flip .spc{position:absolute;inset:0;cursor:pointer;backface-visibility:hidden;-webkit-backface-visibility:hidden}.flip .back{transform:rotateY(180deg)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-bottom:1px solid var(--line);margin:21px 0 34px}
 .seg button{min-height:46px;color:var(--soft)}.seg button[aria-pressed=true]{color:var(--ink);box-shadow:0 1px 0 var(--em),inset 0 -1px 0 var(--em)}
 canvas,.pic{display:block;width:100%;height:auto}
@@ -95,19 +112,19 @@ canvas,.pic{display:block;width:100%;height:auto}
 .bar div{height:8px}.bar .white{border:1px solid var(--ink)}
 .bar span:last-child{text-align:right;font-family:var(--serif)}
 .lock{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--soft)}
-#shade{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;z-index:5}
+#shade{padding-bottom:var(--kb,0px);position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;z-index:5}
 #sheet{background:var(--paper);width:100%;max-height:calc(100% - env(safe-area-inset-top) - 24px);overflow-y:auto;border-radius:0;padding:34px var(--m) calc(34px + env(safe-area-inset-bottom));animation:up .3s ease-out;scrollbar-width:none}
 @keyframes up{from{transform:translateY(40px)}}
 #sheet .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:21px;gap:13px}
 label.f{display:block;margin:21px 0 8px;font-size:13px;color:var(--soft)}
-input[type=text],textarea,select{width:100%;min-height:55px;border:1px solid var(--mid);border-radius:0;padding:8px 13px;background:var(--paper);font-size:16px}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;display:block;text-align:left}input[type=text],input[type=date],input[type=time],textarea,select{width:100%;min-height:55px;border:1px solid var(--mid);border-radius:0;padding:8px 13px;background:var(--paper);font-size:16px}
 textarea{resize:none;display:block}
 .tog{display:flex;width:100%;align-items:center;gap:13px;min-height:55px;text-align:left}
 .tog>span:first-of-type{flex:1}.tog u{width:46px;height:26px;border-radius:13px;background:var(--mid);position:relative;flex:none;transition:.15s}
 .tog u:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--paper);transition:.15s}
 .tog[aria-checked=true] u{background:var(--em)}.tog[aria-checked=true] u:after{left:23px}
 .note{background:var(--pale);border-radius:0;padding:21px;font-size:13px}
-#toast{position:absolute;left:var(--m);right:var(--m);top:calc(34px + env(safe-area-inset-top));z-index:9;background:var(--ink);color:var(--paper);border-radius:0;padding:5px 5px 5px 21px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:63px;font-size:16px}
+#toast{position:absolute;left:var(--m);right:var(--m);top:calc(34px + env(safe-area-inset-top) + var(--vt,0px));z-index:9;background:var(--ink);color:var(--paper);border-radius:0;padding:5px 5px 5px 21px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:63px;font-size:16px}
 #toast{pointer-events:none}#toast[hidden]{display:none}#toast button{pointer-events:auto;text-decoration:underline;text-underline-offset:4px;color:var(--paper);min-height:40px;padding:0 12px}
 .timer{display:flex;align-items:center;gap:21px;width:100%;min-height:55px;border-bottom:1px solid var(--line);text-align:left}
 .timer>.w{width:44px;flex:none}
@@ -159,7 +176,7 @@ const SPG={gold:'#8f6b2a #d9b866 #fff3c9 #caa048 #9a7430 #e3c67c',silver:'#7d858
 tick();
 /* ---------- 起始資料 ---------- */
 function auto(k,h,s){const w=D(k).getDay();const inR=(a,b)=>a<b?h>=a&&h<b:h>=a||h<b;if(inR(s.sf,s.st))return'sleep';if(s.wd.includes(w)&&h>=s.wf&&h<s.wt&&h!==12)return'work';return null}
- function seed(){return{v:1,pop:1,pal:'pop',first:TODAY,gen:add(TODAY,-1),timer:null,hello:'',acts:[['sleep','睡眠','#ffffff'],['work','工作','#1a5fc8'],['event','行程','#1f9d4d'],['eat','吃飯','#fce414'],['sport','運動','#e41937'],['friend','朋友','#f0569a'],['family','家人','#42b7ea'],['read','閱讀','#6b3fa3'],['show','追劇','#f5831f'],['misc','小事','#b4d433']].map(([id,n,c])=>({id,n,c})),
+ function seed(){return{v:1,pop:1,pal:'pop',ev:[],first:TODAY,gen:add(TODAY,-1),timer:null,hello:'',acts:[['sleep','睡眠','#ffffff'],['work','工作','#1a5fc8'],['event','行程','#1f9d4d'],['eat','吃飯','#fce414'],['sport','運動','#e41937'],['friend','朋友','#f0569a'],['family','家人','#42b7ea'],['read','閱讀','#6b3fa3'],['show','追劇','#f5831f'],['misc','小事','#b4d433']].map(([id,n,c])=>({id,n,c})),
  days:{},del:{},map:{},sync:null,cals:{},set:{sc:'white',sf:0,st:7,wf:9,wt:18,wd:[1,2,3,4,5],auto:true},sp:{},board:Array(256).fill(null),works:[]}}
 const draw=f=>Array.from({length:16},(_,y)=>Array.from({length:16},(_,x)=>f(x,y)).join(''));
 const T={gem:draw((x,y)=>{const a=Math.abs(x-7.5)*1.25,b=Math.abs(y-7.5),d=Math.max(a,b,(a+b)*.62);return d>7?'.':d>5.7?'A':d>4.4?'B':d>3.1?'C':'B'}),
@@ -168,7 +185,7 @@ rhomb:draw((x,y)=>{const d=Math.abs(x-7.5)+Math.abs(y-7.5);return d>8?'.':'BCA'[
 function tpl(n,m){return T[n].flatMap(r=>[...r.padEnd(16,'.')].map(c=>c=='.'?null:m[c]))}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}if(!S||S.v!==1)S=seed();
 /* 換預設色系時，只換使用者沒改過的顏色 */
-function repal(){if(S.pop)return;const n=palOf('pop');S.acts.forEach(a=>{if(n[a.id]&&PALS.some(q=>palOf(q[0])[a.id]==a.c))a.c=n[a.id]});S.pal='pop';S.pop=1}
+function repal(){S.ev??=[];if(S.pop)return;const n=palOf('pop');S.acts.forEach(a=>{if(n[a.id]&&PALS.some(q=>palOf(q[0])[a.id]==a.c))a.c=n[a.id]});S.pal='pop';S.pop=1}
 repal();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}};
 const ui={tab:'today',day:TODAY,brush:null,rev:'day',rk:add(TODAY,-1),sheet:null,f:{},undo:[],tool:'put',bead:'sport',bundo:[],guide:null,story:-1};
@@ -199,7 +216,7 @@ const tog=(t,a,on,sub='',pre='')=>`<button class="tog" role="switch" aria-checke
 const top=t=>`<div class="top"><h2>${t}</h2><button class="icon" data-a="close" aria-label="關閉">${I(ic.x)}</button></div>`;
 const bars=ks=>{const l=tally(done(ks)).slice(0,6),m=l[0]?.[1]||1;return l.map(([a,n])=>`<div class="bar"><span>${esc(nm(a))}</span><div class="${white(col(a))}" style="width:${Math.max(6,n/m*100)}%;background:${col(a)}"></div><span>${n} 塊</span></div>`).join('')||'<p class="muted">還沒有方塊，先去塗一格吧。</p>'};
 let tt;function toast(t,undo){const e=$('#toast');e.innerHTML=`<span>${esc(t)}</span>${undo?'<button data-a="undo">復原</button>':''}`;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,4200)}
-const snap=()=>{ui.undo.push(JSON.stringify([S.days,S.del]));if(ui.undo.length>20)ui.undo.shift()};
+const snap=()=>{ui.undo.push(JSON.stringify([S.days,S.del,S.ev]));if(ui.undo.length>20)ui.undo.shift()};
 const SP=m=>S.sp[m]||(S.sp[m]={gold:{},silver:{},rose:{}});
 /* 使用者動過的格子不會再被自動資料蓋掉 */
 const mine=(k,h,c)=>{day(k)[h]=c;const q=k+'|'+h;if(c)delete S.del[q];else S.del[q]=1};
@@ -207,7 +224,24 @@ const WORDS=[['sport',/健身|運動|瑜[伽珈]|跑步|游泳|球|重訓|登山
 const kind=n=>S.map[n]&&act(S.map[n])?S.map[n]:WORDS.find(([a,r])=>act(a)&&r.test(n))?.[0]||(act('event')?'event':S.acts[1].id);
 /* 把一段時間切成 [日期, 小時, 佔幾分鐘]；不到一小時也算一格 */
 function hours(a,b){const o=[],d=new Date(a);d.setMinutes(0,0,0);while(+d<b&&o.length<800){const n=+d+36e5,m=(Math.min(b,n)-Math.max(a,+d))/6e4;if(m>0)o.push([K(d),d.getHours(),m]);d.setTime(n)}return o}
+/* ---------- APP 內建行事曆：S.ev 存行程，方塊由行程產生（s:'ev'，e 是行程 id，u 是底下原本的格子） ---------- */
+const REP={'':'不重複',day:'每天',wd:'平日',week:'每週',month:'每月'};
+const evOn=(v,k)=>!v.skip?.includes(k)&&(k==v.d||k>v.d&&!!v.rep&&(v.rep=='day'||v.rep=='wd'&&D(k).getDay()%6>0||v.rep=='week'&&D(k).getDay()==D(v.d).getDay()||v.rep=='month'&&k.slice(8)==v.d.slice(8)));
+/* 某一天的行程：自己的，加上 Google 的（只能看） */
+const gOn=k=>{const y=S.sync;if(!y)return[];const a=+D(k),b=+D(add(k,1)),m=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};return[...(y.ad||[]).filter(x=>x.s<b&&x.e>a).map(x=>({g:1,all:1,st:0,en:1440,a:kind(x.n),n:x.n})),...(y.ev||[]).filter(x=>x.s<b&&x.e>a).map(x=>({g:1,st:x.s<a?0:m(x.s),en:x.e>=b?1440:m(x.e),a:kind(x.n),n:x.n}))]};
+const evsOf=k=>[...S.ev.filter(v=>evOn(v,k)),...gOn(k)].sort((a,b)=>(b.all?1:0)-(a.all?1:0)||a.st-b.st);
+const evT=v=>v.all?'全天':`${clock(v.st)} 到 ${v.en==1440?'24:00':clock(v.en)}`,evN=v=>v.n||nm(v.a),toM=t=>{const[a,b]=t.split(':');return a*60+ +b},toT=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+const evHours=v=>v.all?[]:Array.from({length:Math.ceil(v.en/60)-Math.floor(v.st/60)},(_,i)=>Math.floor(v.st/60)+i);
+/* 只填空白和自動填的格子，手動塗過、清掉的和 Google 的不動；不到一小時也算一格 */
+function evLay(v,k){if(evOn(v,k))for(const h of evHours(v)){const c=day(k)[h];if(c&&c.s!='auto'||S.del[k+'|'+h])continue;day(k)[h]={a:v.a,s:'ev',e:v.id,n:evN(v),...(c?{u:c}:{})}}}
+/* 重複的行程先排到兩個月後，更遠的日子看到時再排 */
+const evDays=v=>{if(!v.rep)return[v.d];const o=[],to=add(TODAY,60);for(let k=v.d;k<=to;k=add(k,1))if(evOn(v,k))o.push(k);return o.length?o:[v.d]};
+const evAhead=k=>{if(k>add(TODAY,60))S.ev.forEach(v=>v.rep&&evLay(v,k))};
+const okEv=v=>v&&/^\w+$/.test(v.id)&&/^\d{4}-\d\d-\d\d$/.test(v.d)&&v.rep in REP&&/^\w+$/.test(v.a)&&[v.st,v.en].every(n=>Number.isInteger(n)&&n>=0&&n<=1440)&&typeof v.n=='string'&&typeof v.note=='string'&&(!v.skip||Array.isArray(v.skip));
 function reauto(){
+ for(const k in S.days)if(S.days[k].some(c=>c?.s=='ev'))S.days[k]=S.days[k].map(c=>c?.s=='ev'?c.u||null:c);
+ relay();S.ev.forEach(v=>evDays(v).forEach(k=>evLay(v,k)))}
+function relay(){
  for(let k=S.gen<TODAY?add(S.gen,1):TODAY,e=add(TODAY,30);k<=e;k=add(k,1))S.days[k]=day(k).map((c,h)=>{if(c&&c.s!='auto')return c;const a=S.set.auto&&!S.del[k+'|'+h]?auto(k,h,S.set):null;return a?{a,s:'auto'}:null});
  S.gen=TODAY;const y=S.sync;if(!y)return;
  for(let k=y.from;k<=y.to;k=add(k,1))S.days[k]=day(k).map((c,h)=>c&&(c.s=='cal'||c.s=='hs')?(c.u&&!S.del[k+'|'+h]&&(k<TODAY||auto(k,h,S.set)==c.u&&S.set.auto)?{a:c.u,s:'auto'}:null):c);
@@ -237,7 +271,7 @@ function picture(kind,key,o={}){CP=o.bare&&DK?DARK:LIGHT;
  const H=Math.round(head+spH+rows*(s+g)-g+(names.length?ly+66+40:0)+(o.bare?0:140)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  if(!o.bare){x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#111';x.textBaseline='alphabetic';x.font='88px '+SERIF;x.fillText(kind=='day'?label(key):kind=='week'?label(key)+' 這一週':monName(key),P,140);x.font='40px '+FONT;x.fillStyle='#666';x.fillText(`收集了 ${list.filter(Boolean).length} 個方塊`,P,196)}
  let y=head;
- if(sp){['gold','silver','rose'].forEach((k,i)=>{const X=P+i*(spS+24),v=sp[k]||{};const gr=x.createLinearGradient(X,y,X+spS,y+spS);SPG[k].split(' ').forEach((c,j)=>gr.addColorStop(SPAT[j],c));x.fillStyle=gr;x.beginPath();rr(x,X,y,spS,spS*.05);x.fill();const im=img(v.img);if(im){x.save();x.beginPath();rr(x,X+14,y+14,spS-28,spS*.03);x.clip();const z=Math.min(im.naturalWidth,im.naturalHeight);x.drawImage(im,(im.naturalWidth-z)/2,(im.naturalHeight-z)/2,z,z,X+14,y+14,spS-28,spS-28);x.restore()}});y+=spH}
+ if(sp){['gold','silver','rose'].forEach((k,i)=>{const X=P+i*(spS+24),v=sp[k]||{};const gr=x.createLinearGradient(X,y,X+spS,y+spS);SPG[k].split(' ').forEach((c,j)=>gr.addColorStop(SPAT[j],c));x.fillStyle=gr;x.beginPath();rr(x,X,y,spS,spS*.05);x.fill();const m=spS*.0729,w=spS*.118,z0=spS-w*2;x.fillStyle=CP==DARK?'#111':'#fff';x.fillRect(X+m,y+m,spS-m*2,spS-m*2);x.strokeStyle='rgba(0,0,0,.4)';x.lineWidth=1;x.strokeRect(X+m,y+m,spS-m*2,spS-m*2);x.fillStyle=CP.e;x.fillRect(X+w,y+w,z0,z0);const im=img(v.img);if(im){const z=Math.min(im.naturalWidth,im.naturalHeight);x.drawImage(im,(im.naturalWidth-z)/2,(im.naturalHeight-z)/2,z,z,X+w,y+w,z0,z0)}});y+=spH}
  for(let i=0;i<(o.time||o.cells?total:list.length);i++){const r=i/cols|0;block(x,list[i],P+lab+(i%cols)*(s+g),y+r*(s+g),s);if(lab&&i%cols==0&&(kind=='week'?r%2==0:r%5==0)){x.fillStyle=CP.soft;x.font=(kind=='week'?47:40)+'px '+FONT;x.fillText(kind=='week'?WD[D(ks[r/2]).getDay()]:r+1,P,y+r*(s+g)+s*.5+15)}}
  y+=rows*(s+g)-g+40;
  leg.forEach(([a,X,Y])=>{block(x,col(a),X,y+Y,46);x.fillStyle='#111';x.font='38px '+FONT;x.fillText(nm(a),X+58,y+Y+38)});
@@ -274,7 +308,52 @@ function grid(k,ro){const live=k==TODAY&&!ro,m=tally(done([k]).filter(a=>a!='sle
 const paintCell=h=>{const e=$(`#grid [data-h="${h}"]`);if(!e)return;const a=cellAttrs(ui.day,h);e.setAttribute('fill',a.fill);e.setAttribute('stroke',a.stroke);e.setAttribute('aria-label',a.al)};
 function ringTick(){if(!$('#core'))return;for(let h=0;h<24;h++)paintCell(h);$('#grid .lab').innerHTML=ringText(TODAY);const f=document.activeElement?.closest?.('.core');$('#core').innerHTML=core();if(f)$('.core').focus()}
 
-const spTile=(m,k)=>{const v=SP(m)[k];return`<button class="spc ${k}${v.img?' has':''}" data-a="special:${m}|${k}" aria-label="${SPN[k][0]}，${v.img||v.txt?'已放進回憶':'還空著'}">${v.img?`<img alt="" src="${esc(src(v.img))}">`:''}</button>`};
+const inFrame=(i,alt='',t='')=>`<i class="mat"></i><i class="pane">${i?`<img alt="${alt}" src="${esc(src(i))}">`:t}</i>`;
+/* 照片縮到 720 以內，太大就再降一點畫質，免得把手機的空間用完 */
+function shrink(i,most=720){const z=Math.min(1,most/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*z);c.height=Math.round(i.naturalHeight*z);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);let d;for(const q of[.8,.65,.5,.35]){d=c.toDataURL('image/jpeg',q);if(d.length<18e4)break}if(d.length<99)throw 0;return d}
+/* 還沒存好的內容先留草稿，關掉或頁面更新都不會不見 */
+let spT;function spDraft(){const{m,q}=ui.sheet,f=ui.f,o=SP(m)[q],k=m+'|'+q;S.dr??={};if(f.img==(o.img||'')&&f.txt==(o.txt||'')&&(f.fr||'')==(o.fr||''))delete S.dr[k];else S.dr[k]={img:f.img,txt:f.txt,fr:f.fr||''};if(!save()){delete S.dr[k];save()}}
+const spNote=t=>{const e=$('#spn');if(!e)return toast(t);e.textContent=t;e.hidden=false;e.scrollIntoView({block:'nearest'})};
+/* 刻字：字級從大到小，挑放得進背面的最大一級 */
+function engFit(el,t){el.classList.toggle('no',!t);el.innerHTML='<div></div>';const d=el.firstChild;d.textContent=t||'寫幾句話，就會刻在這裡';if(t)for(const z of[21,16,13,12,11,10]){el.style.fontSize=z+'px';if(d.offsetHeight<=el.clientHeight)break}else el.style.fontSize=''}
+/* 一行一行由左刻到右，刀尖的光點帶路，掉幾粒金屬屑；t0、dur、T 都是毫秒 */
+function engRun(el,t,go,t0,dur,T){engFit(el,t);const d=el.firstChild;d.innerHTML=[...t].map(c=>`<span>${esc(c)}</span>`).join('');const L=[];for(const q of d.children){if(q.textContent=='\n')continue;let l=L.at(-1);if(!l||Math.abs(l.y-q.offsetTop)>4)L.push(l={y:q.offsetTop,h:q.offsetHeight,a:q.offsetLeft,t:''});l.b=q.offsetLeft+q.offsetWidth;l.t+=q.textContent}
+ el.innerHTML=L.map(l=>`<div class="ln">${esc(l.t.trimEnd())}</div>`).join('')+'<i class="spk"></i>'+'<i class="chp"></i>'.repeat(14);const W=L.reduce((n,l)=>n+l.b-l.a,0)||1,o=x=>Math.min(1,x/T),P=(x,y,s=1)=>`translate(${x}px,${y}px) scale(${s})`,K=[],C=[...el.querySelectorAll('.chp')];let x=t0;
+ L.forEach((l,i)=>{const e=x+dur*(l.b-l.a)/W,y=l.y+l.h/2;go(el.children[i],[{clipPath:'inset(-20% 100% -20% 0)'},{clipPath:'inset(-20% 100% -20% 0)',offset:o(x)},{clipPath:'inset(-20% -2% -20% 0)',offset:o(e)},{clipPath:'inset(-20% -2% -20% 0)'}]);K.push({opacity:1,transform:P(l.a,y),offset:o(x)},{opacity:1,transform:P(l.b,y),offset:o(e)});l.s=x;l.e=e;x=e});
+ go($('.spk',el),[{opacity:0,transform:K[0].transform},{opacity:0,transform:K[0].transform,offset:o(t0-1)},...K,{opacity:0,transform:K.at(-1).transform,offset:o(t0+dur+180)},{opacity:0,transform:K.at(-1).transform}]);
+ C.forEach((c,i)=>{const u=t0+dur*(i+.5)/C.length,l=L.find(l=>u<=l.e)||L.at(-1),X=l.a+(l.b-l.a)*(u-l.s)/(l.e-l.s||1),y=l.y+l.h/2,s=(i*7%5-2)*5;go(c,[{opacity:0,transform:P(X,y)},{opacity:0,transform:P(X,y),offset:o(u-1)},{opacity:.9,transform:P(X,y),offset:o(u)},{opacity:0,transform:P(X+s,y+21+i%3*8,.5),offset:o(u+420),easing:'ease-in'},{opacity:0,transform:P(X+s,y+34,.5)}])})}
+/* 全螢幕動畫，點一下可跳過，結束時 resolve。
+   photo：金屬背面浮現，（有寫字就先用 1.2 秒刻上去）24 道刻度點亮，翻面，縮回相框，約 5 秒＋刻字
+   text ：相框離開原位翻到背面，刻字，翻回正面，落到 to，約 4.3 秒 */
+const GLOW={gold:'#e6bd5c',silver:'#d5dee8',rose:'#ea9f8a'},ENG=1200;
+async function reveal({mode='photo',m,q,img,txt,from,to}){$('#rv')?.remove();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const e=document.createElement('div'),ph=mode=='photo';e.id='rv';e.style.setProperty('--g',GLOW[q]);e.setAttribute('role','dialog');e.setAttribute('aria-label',`${SPN[q][0]}，點一下跳過動畫`);
+ e.innerHTML=`<div class="bg"></div><div class="halo"></div>${ph?`<svg viewBox="-195 -195 390 390" aria-hidden="true">${Array.from({length:24},(_,i)=>`<line y1="-${i%6?187:192}" y2="-179" transform="rotate(${i*15})"/>`).join('')}</svg>${'<i class="bit"></i>'.repeat(24)}`:''}<div class="stage"><div class="card"><div class="spc ${q} back"><span class="eng"></span><div class="lt"></div></div><div class="spc ${q} front">${inFrame(img)}<div class="lt"></div></div></div></div>${ph?`<div class="flash"></div><div class="cap"><b lang="en">${SPN[q][0]}</b><span lang="en">${EN[+m.slice(5)-1]} ${m.slice(0,4)}</span></div>`:''}<div class="skip">點一下跳過</div>`;
+ $('#phone').append(e);try{await Promise.race([$('.pane img',e)?.decode(),new Promise(k=>setTimeout(k,1000))])}catch{}if(!e.isConnected)return;
+ const X=ph&&txt?ENG:0,T=ph?5000+X:4300,go=(x,k)=>x.animate(k,{duration:T,fill:'both'}),at=t=>(ph&&t>1050?t+X:t)/T,card=$('.card',e),A0=$('.stage',e).getBoundingClientRect(),rel=B=>[(B.y+B.height/2)-(A0.y+A0.height/2),B.width/A0.width,(B.x+B.width/2)-(A0.x+A0.width/2)],tf=(y,s=1,x=0,ry=0,rx=0)=>`translate3d(${x}px,${y}px,0) scale(${s}) rotateX(${rx}deg) rotateY(${ry}deg)`,io='cubic-bezier(.45,0,.25,1)',out='cubic-bezier(.16,.8,.24,1)',D=to?rel(to):[0,.9,0],lt=(x,a,b)=>go(x,[{transform:'translateX(-100%)'},{transform:'translateX(-100%)',offset:at(a),easing:io},{transform:'translateX(100%)',offset:at(b)},{transform:'translateX(100%)'}]);let main;
+ if(txt)engRun($('.eng',e),txt,go,1050,ENG,T);
+ if(ph){
+ go($('.bg',e),[{opacity:0},{opacity:1,offset:at(350)},{opacity:1,offset:at(4450)},{opacity:0}]);
+ /* 透明度放在外層，放在 .card 上會把 3D 壓平 */go($('.stage',e),[{opacity:0},{opacity:0,offset:at(200)},{opacity:1,offset:at(900)},{opacity:1}]);
+ main=go(card,[{transform:tf(55,.72)},{transform:tf(55,.72),offset:at(200),easing:out},{transform:tf(0,1),offset:at(1050)},{transform:tf(0,1),offset:at(1051),easing:io},{transform:tf(0,.92,0,-34,8),offset:at(2700),easing:'cubic-bezier(.6,0,.2,1)'},{transform:tf(0,1.08,0,180),offset:at(3300),easing:io},{transform:tf(0,1,0,180),offset:at(3650)},{transform:tf(0,1,0,180),offset:at(4450),easing:io},{transform:tf(D[0],D[1],D[2],180)}]);
+ go($('.halo',e),[{opacity:0,transform:'scale(.4)'},{opacity:0,transform:'scale(.4)',offset:at(900)},{opacity:.55,transform:'scale(.8)',offset:at(2800)},{opacity:.5,transform:'scale(1)',offset:at(3300)},{opacity:.28,transform:'scale(1)',offset:at(4400)},{opacity:0,transform:'scale(1)'}]);
+ e.querySelectorAll('line').forEach((l,i)=>go(l,[{opacity:0},{opacity:0,offset:at(1060+i*66)},{opacity:1,offset:at(1200+i*66)},{opacity:1,offset:at(3000)},{opacity:0,offset:at(3500)},{opacity:0}]));
+ lt($('.back .lt',e),1100,2500);
+ go($('.flash',e),[{opacity:0,transform:'scale(.2)'},{opacity:0,transform:'scale(.2)',offset:at(2820)},{opacity:.75,transform:'scale(.7)',offset:at(3060)},{opacity:0,transform:'scale(1)',offset:at(3700)},{opacity:0,transform:'scale(1)'}]);
+ e.querySelectorAll('.bit').forEach((b,i)=>{const a=(i*15+7.5)*Math.PI/180,d=[178,110,144][i%3]*1.5,p=(r,s,w)=>`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) rotate(${w}deg) scale(${s})`;go(b,[{opacity:0,transform:p(68,.6,0)},{opacity:0,transform:p(68,.6,0),offset:at(3020),easing:out},{opacity:1,transform:p(68+d*.45,1,45),offset:at(3250),easing:out},{opacity:0,transform:p(68+d,.4,135),offset:at(4250)},{opacity:0,transform:p(68+d,.4,135)}])});
+ lt($('.front .lt',e),3500,4400);
+ go($('.cap',e),[{opacity:0,transform:'translateY(13px)'},{opacity:0,transform:'translateY(13px)',offset:at(3400),easing:out},{opacity:1,transform:'none',offset:at(3850)},{opacity:1,transform:'none',offset:at(4450)},{opacity:0,transform:'none',offset:at(4650)},{opacity:0,transform:'none'}]);
+ go($('.skip',e),[{opacity:0},{opacity:0,offset:at(500)},{opacity:1,offset:at(900)},{opacity:1,offset:at(2700)},{opacity:0,offset:at(3000)},{opacity:0}]);
+ }else{const F=from?rel(from):[0,1,0];
+ go($('.bg',e),[{opacity:.6},{opacity:1,offset:at(300)},{opacity:1,offset:at(3600)},{opacity:0}]);
+ main=go(card,[{transform:tf(F[0],F[1],F[2],180),easing:io},{transform:tf(0,1,0,360),offset:at(950)},{transform:tf(0,1,0,360),offset:at(2850),easing:io},{transform:tf(0,1,0,540),offset:at(3550),easing:io},{transform:tf(D[0],D[1],D[2],540)}]);
+ if(!to)go($('.stage',e),[{opacity:1},{opacity:1,offset:at(3600)},{opacity:0}]);
+ go($('.halo',e),[{opacity:0,transform:'scale(.6)'},{opacity:.4,transform:'scale(.8)',offset:at(1050)},{opacity:.4,transform:'scale(1)',offset:at(3400)},{opacity:0,transform:'scale(1)'}]);
+ lt($('.back .lt',e),2200,2850);lt($('.front .lt',e),3500,4200);
+ go($('.skip',e),[{opacity:0},{opacity:1,offset:at(700)},{opacity:1,offset:at(3000)},{opacity:0,offset:at(3300)},{opacity:0}])}
+ return new Promise(ok=>{let off=0;/* 動畫沒有正常結束也一定會收掉，不會蓋住畫面 */const end=()=>{e.remove();ok()},skip=()=>{if(off)return;off=1;main.onfinish=null;e.animate([{opacity:1},{opacity:0}],{duration:200,fill:'both'}).onfinish=end;setTimeout(end,400)};main.onfinish=end;setTimeout(end,T+1500);
+ e.onclick=v=>{v.stopPropagation();skip()};e.tabIndex=-1;e.focus({preventScroll:true});e.onkeydown=v=>{if(['Escape','Enter',' '].includes(v.key)){v.preventDefault();v.stopPropagation();skip()}}})}
+const spTile=(m,k)=>{const v=SP(m)[k];return`<button class="spc ${k}" data-a="special:${m}|${k}" aria-label="${SPN[k][0]}，${v.img?'已放照片':v.txt?'背面有字':'還空著'}">${inFrame(v.img)}</button>`};
 let busy=false;
 const syncBtn=()=>G.info().ever?`<button class="icon" style="margin:0 -8px 0 0" data-a="sync" ${busy?'disabled':''} aria-label="${busy?'正在讀取行事曆和睡眠':'更新行事曆和睡眠'}">${I('<path d="M19.500 12a7.500 7.500 0 11-2.400-5.500M19.500 3.500v4h-4"/>')}</button>`:'';
 const firstDay=()=>Object.keys(S.days).filter(k=>S.days[k].some(Boolean)).sort()[0]||TODAY;
@@ -283,8 +362,8 @@ const dial=(n,t)=>`<svg class="dial" viewBox="1 1 120 120" aria-hidden="true">${
 function nextUp(k){if(k<TODAY){const m=tally(done([k]).filter(a=>a!='sleep'))[0];return m&&{n:nm(m[0]),t:m[1]+' 塊'}}const d=cur(k);for(let h=k==TODAY?Math.floor(NOW/60)+1:0;h<24;h++){const c=d[h],p=d[h-1];if(!c||c.a=='sleep'||p&&p.a==c.a&&p.n==c.n)continue;let e=h+1;while(e<24&&d[e]&&d[e].a==c.a&&d[e].n==c.n)e++;return{h,n:c.n||nm(c.a),t:`${h}:00 到 ${e}:00`}}}
 const EN='January February March April May June July August September October November December'.split(' ');
 const V={
-today(){const k=ui.day,l=done([k]).filter(Boolean).length,plan=day(k).filter(Boolean).length,x=nextUp(k),d=String(D(k).getDate()).padStart(2,'0');return`<div class="face">
- <div class="up"><div class="head"><button data-a="open:cal" aria-label="${label(k)}，點一下選日期，往左撥是後一天，往右撥是前一天"><span class="win">${[...d].map(n=>`<b>${n}</b>`).join('')}</span><span>${monName(k.slice(0,7))}<br><span class="muted">星期${WD[D(k).getDay()]}</span></span></button>${syncBtn()}<button class="icon" data-a="open:settings" aria-label="設定">${I(ic.gear)}</button></div>${grid(k)}</div>
+today(){const k=ui.day;evAhead(k);const l=done([k]).filter(Boolean).length,plan=day(k).filter(Boolean).length,x=nextUp(k),d=String(D(k).getDate()).padStart(2,'0');return`<div class="face">
+ <div class="up"><div class="head"><button data-a="open:cal" aria-label="${label(k)}，點一下選日期，長按打開行事曆，往左撥是後一天，往右撥是前一天"><span class="win">${[...d].map(n=>`<b>${n}</b>`).join('')}</span><span>${monName(k.slice(0,7))}<br><span class="muted">星期${WD[D(k).getDay()]}</span></span></button>${syncBtn()}<button class="icon" data-a="open:settings" aria-label="設定">${I(ic.gear)}</button></div>${grid(k)}</div>
  <div class="low">${ui.brush?`<div><p class="muted" style="margin-bottom:13px">${ui.brush=='erase'?'點一下或滑過格子來擦掉':`點一下或滑過格子，塗上${esc(nm(ui.brush))}`}</p><div class="tray" id="tray">${S.acts.map(a=>chip(a.id,'brush',ui.brush==a.id)).join('')}<button class="chip plain" data-a="open:newact">${I(ic.plus,18)}新增</button><button class="chip plain" data-a="brush:erase" aria-pressed="${ui.brush=='erase'}">橡皮擦</button></div></div><button class="btn w" data-a="brush:">完成</button>`
  :`<div class="pair"><button data-a="${k<TODAY?`rev:day|${k}`:`plan:${x?.h??(k==TODAY?Math.min(23,Math.floor(NOW/60)+1):9)}`}"><span class="muted">${k<TODAY?'這天最多':'接下來'}</span><span class="nx">${x?esc(x.n):k<TODAY?'沒有紀錄':'還沒有安排'}</span><span class="muted">${x?x.t:'點一下預排'}</span></button><button data-a="${k>TODAY?'open:cal':`rev:day|${k}`}" aria-label="${k>TODAY?`已預排 ${plan} 塊`:`已收集 ${l} 塊，看回顧`}">${dial(k>TODAY?plan:l,k>TODAY?'已預排':'已收集')}</button></div><div class="acts"><button class="btn" data-a="${k!=TODAY?`day:${TODAY}`:S.timer?'stop':'open:timer'}">${k!=TODAY?'回到今天':S.timer?'完成計時':'開始計時'}</button><button class="btn alt" data-a="brush:${ui.last||'sport'}">塗色</button></div>`}</div></div>
  <section class="sec" style="margin-top:0"><h2>回顧</h2>${nightLine(TODAY)?`<div class="timer"><span class="w">昨晚</span><span style="flex:1">${nightLine(TODAY)}</span></div>`:''}${[['昨天',`day|${add(TODAY,-1)}`,prop([add(TODAY,-1)])],['本週',`week|${monday(TODAY)}`,prop(range(monday(TODAY),7))]].map(([a,b,c])=>`<button class="timer" data-a="rev:${b}"><span class="w">${a}</span><span style="flex:1">${c}</span>${I(ic.next,18)}</button>`).join('')}</section>
@@ -314,13 +393,26 @@ function gset(){const c=G.info();if(!c.id||ui.editId)return`<p class="muted">第
  const st=(n,ok,e)=>`<div class="row sp" style="min-height:44px;border-bottom:1px solid var(--line)"><span>${n}</span><span class="muted" style="text-align:right">${e?esc(e):ok}</span></div>`,y=S.sync||{},l=Object.entries(S.cals);
  return st('行事曆',y.ev?`${y.ev.length} 個行程`:'還沒有讀取',y.eCal)+st('睡眠',y.sl?`${y.sl.length} 筆紀錄`:'還沒有讀取',y.eSl)+(l.length>1?`<label class="f">要帶入哪些行事曆</label><div class="chips">${l.map(([i,v])=>`<button class="chip plain" data-a="calsel:${esc(i)}" aria-pressed="${v.on}">${esc(v.n)}</button>`).join('')}</div>`:'')+`<div class="row" style="margin-top:14px"><button class="btn alt" style="flex:1" data-a="gout">中斷連接</button><button class="btn" style="flex:1" data-a="sync" ${busy?'disabled':''}>${busy?'讀取中':'更新'}</button></div>`}
 const X={
-cal(){const m=ui.wk||monday(ui.day);return`${top('換一天')}<div class="row sp"><button class="icon" data-a="wk:${add(m,-7)}" aria-label="上一週">${I(ic.prev)}</button><span>${span7(m)}</span><button class="icon" data-a="wk:${add(m,7)}" aria-label="下一週">${I(ic.next)}</button></div><div class="week">${range(m,7).map(d=>`<button data-a="day:${d}" aria-pressed="${d==ui.day}" aria-label="${label(d)}">${d==TODAY?'今天':WD[D(d).getDay()]}<b>${D(d).getDate()}</b></button>`).join('')}</div><button class="btn alt w" data-a="plan:9">預排行程</button>`},
+cal(){const m=ui.wk||monday(ui.day);return`${top('換一天')}<div class="row sp"><button class="icon" data-a="wk:${add(m,-7)}" aria-label="上一週">${I(ic.prev)}</button><span>${span7(m)}</span><button class="icon" data-a="wk:${add(m,7)}" aria-label="下一週">${I(ic.next)}</button></div><div class="week">${range(m,7).map(d=>`<button data-a="day:${d}" aria-pressed="${d==ui.day}" aria-label="${label(d)}">${d==TODAY?'今天':WD[D(d).getDay()]}<b>${D(d).getDate()}</b></button>`).join('')}</div><button class="btn alt w" data-a="agenda">打開行事曆</button><p class="muted" style="text-align:center;margin-top:13px">長按左上角的日期也能直接打開</p>`},
+agenda(){const k=ui.ad,m=k.slice(0,7),ds=monthDays(m),l=evsOf(k),pad=(D(ds[0]).getDay()+6)%7;return`${top('行事曆')}<div class="row sp"><button class="icon" data-a="am:-1" aria-label="上個月">${I(ic.prev)}</button><span>${m.slice(0,4)==TODAY.slice(0,4)?'':m.slice(0,4)+' 年 '}${monName(m)}</span><button class="icon" data-a="am:1" aria-label="下個月">${I(ic.next)}</button></div>
+ <div class="mon">${[...'一二三四五六日'].map(w=>`<span>${w}</span>`).join('')}${'<span></span>'.repeat(pad)}${ds.map(d=>{const e=evsOf(d);return`<button data-a="ad:${d}" class="${d==TODAY?'now':''}" aria-pressed="${d==k}" aria-label="${label(d)}，${e.length?e.length+' 個行程':'沒有行程'}">${+d.slice(8)}<u>${e.slice(0,3).map(v=>`<i class="${white(col(v.a))}" style="background:${col(v.a)}"></i>`).join('')}</u></button>`}).join('')}</div>
+ <h2>${label(k)}　星期${WD[D(k).getDay()]}</h2><div class="evs" style="margin:13px 0 21px">${l.map(v=>`<button class="timer" data-a="${v.g?'evg':`evedit:${v.id}|${k}`}"><span class="q${white(col(v.a))}" style="background:${col(v.a)}"></span><span style="flex:1;min-width:0">${esc(evN(v))}<br><span class="muted">${evT(v)}${v.rep?'，'+REP[v.rep]:''}</span></span>${v.g?'<span class="muted">Google</span>':I(ic.next,18)}</button>`).join('')||'<p class="muted" style="padding:13px 0">這天還沒有行程。</p>'}</div>
+ <button class="btn w" data-a="evnew:${k}">新增行程</button>${G.info().ever?'<p class="muted" style="text-align:center;margin-top:13px">Google 的行程也在這裡，只能在 Google 裡修改</p>':'<button class="btn alt w" style="margin-top:13px" data-a="open:settings">連接 Google 行事曆</button>'}`},
+event(){const f=ui.f,o=S.ev.find(v=>v.id==f.id);return`${top(o?'修改行程':'新增行程')}<label class="f" for="en" style="margin-top:0">名稱</label><input type="text" id="en" data-f="n" maxlength="20" value="${esc(f.n)}" placeholder="例如：和小安打球">
+ <label class="f">顏色</label><div class="chips">${S.acts.map(a=>chip(a.id,'pick',f.a==a.id)).join('')}<button class="chip plain" data-a="open:newact">${I(ic.plus,18)}新增</button></div>
+ <div style="margin-top:13px">${tog('全天','evall',f.all,'全天行程只記在行事曆，不會變成方塊')}</div><label class="f" for="ed" style="margin-top:8px">日期</label><input type="date" id="ed" data-f="d" value="${f.d}">
+ ${f.all?'':`<div class="row"><div style="flex:1;min-width:0"><label class="f" for="est">開始</label><input type="time" id="est" data-f="st" value="${f.st}"></div><div style="flex:1;min-width:0"><label class="f" for="een">結束</label><input type="time" id="een" data-f="en" value="${f.en}"></div></div>`}
+ <label class="f" for="erp">重複</label><select id="erp" data-f="rep">${Object.entries(REP).map(([a,b])=>`<option value="${a}"${a==f.rep?' selected':''}>${b}</option>`).join('')}</select>
+ <label class="f" for="ent">備註（可以不填）</label><textarea id="ent" data-f="note" rows="2" maxlength="200" placeholder="地點、要帶的東西">${esc(f.note)}</textarea>
+ ${o?.rep?'<p class="muted" style="margin-top:13px">這是重複的行程，修改會套用到每一次。</p>':''}<button class="btn w" style="margin-top:21px" data-a="evsave">${o?'存好':'放進行事曆'}</button>
+ ${o?`<div class="row" style="margin-top:13px">${o.rep?`<button class="btn alt" style="flex:1" data-a="evdel:one">只刪 ${label(f.k)}</button>`:''}<button class="btn alt" style="flex:1" data-a="evdel">${o.rep?'刪掉每一次':'刪掉行程'}</button></div>`:''}<p style="margin-top:13px;display:flex;justify-content:center">${lock('只有自己看得到')}</p>`},
+hello(){const y=add(TODAY,-1);return`${top('昨天收集了 '+done([y]).filter(Boolean).length+' 塊')}<p class="muted" style="margin:-8px 0 18px">${label(y)}，除了睡眠，花最多時間的事：</p>${grid(y,true)}<div class="row" style="margin-top:21px"><button class="btn alt" style="flex:1" data-a="share:day|${y}">分享</button><button class="btn" style="flex:1" data-a="close">看今天</button></div><p style="margin-top:12px;display:flex;justify-content:center">${lock('只有自己看得到')}</p>`},
 hello(){const y=add(TODAY,-1),l=done([y]).filter(Boolean),t=tally(l.filter(a=>a!='sleep'))[0],n=nightLine(TODAY);return`${top('昨天收集了 '+l.length+' 塊')}<p class="muted" style="margin:-8px 0 14px">${label(y)}${t?`，最多的是${esc(nm(t[0]))}`:''}。空的格子可以回頭補塗。</p>${n?`<p style="margin-bottom:14px">昨晚${n}</p>`:''}${grid(y,true)}<div class="row" style="margin-top:21px"><button class="btn alt" style="flex:1" data-a="fix:${y}">補塗昨天</button><button class="btn" style="flex:1" data-a="close">看今天</button></div><p style="margin-top:12px;display:flex;justify-content:center">${lock('只有自己看得到')}</p>`},
 welcome(){const web=!G.standalone(),ios=/iPhone|iPad/.test(navigator.userAgent);return web&&ios?`${top('先裝到主畫面')}<p>EMERALD 要從主畫面打開，紀錄才會完整留在這支 iPhone。</p><ol style="padding-left:22px;margin:14px 0"><li>點 Safari 的分享按鈕，如果沒看到，先點「⋯」</li><li>往下滑，選「加入主畫面」</li><li>保持「以網頁 App 開啟」打開，再點「加入」</li><li>從主畫面點 EMERALD</li></ol><button class="btn alt w" data-a="close">先在這裡看看</button>`:`${top('一小時，一個方塊')}<p>工作和睡眠已經先幫你排好，時間可以在設定裡改。接上 Google 之後，行程和昨晚的睡眠也會自動變成方塊。</p><button class="btn w" style="margin-top:18px" data-a="open:settings">連接 Google 與設定時間</button><button class="btn alt w" style="margin-top:10px" data-a="close">先自己塗</button><p style="margin-top:12px;display:flex;justify-content:center">${lock('資料只存在這支手機')}</p>`},
 plan(){const f=ui.f;return`${top(f.edit?`${label(f.d)} ${f.from}:00`:'預排行程')}<div><div><label class="f" for="pd">日期</label><select id="pd" data-f="d">${range(f.d<TODAY?f.d:TODAY,f.d<TODAY?1:8).map(d=>`<option value="${d}"${d==f.d?' selected':''}>${label(d)}</option>`).join('')}</select></div></div><div class="row"><div style="flex:1"><label class="f" for="pf">開始</label><select id="pf" data-f="from">${opt(0,23,f.from)}</select></div><div style="flex:1"><label class="f" for="pt">結束</label><select id="pt" data-f="to">${opt(1,24,f.to)}</select></div></div>
  <label class="f" for="pn">名稱（可以不填）</label><input type="text" id="pn" data-f="n" maxlength="12" value="${esc(f.n)}" placeholder="例如：和小安打球">
  <label class="f">顏色</label><div class="chips">${S.acts.map(a=>chip(a.id,'pick',f.a==a.id)).join('')}<button class="chip plain" data-a="open:newact">${I(ic.plus,18)}新增</button></div>
- <div class="row" style="margin-top:20px">${f.edit&&day(f.d)[f.from]?'<button class="btn alt" data-a="wipe">清掉</button>':''}<button class="btn" style="flex:1" data-a="saveplan" ${f.a?'':'disabled'}>放進行事曆</button></div>`},
+ <div class="row" style="margin-top:20px">${f.edit&&day(f.d)[f.from]?'<button class="btn alt" data-a="wipe">清掉</button>':''}<button class="btn" style="flex:1" data-a="saveplan" ${f.a?'':'disabled'}>存好</button></div>`},
 newact(){const f=ui.f;return`${top(f.aid?'修改顏色':'新增顏色')}<label class="f" for="an">這個顏色代表什麼？</label><input type="text" id="an" data-f="an" maxlength="8" value="${esc(f.an)}" placeholder="例如：遛狗"><label class="f">挑一個顏色</label><div class="sw">${NAMED.map(([n,c,h])=>`<button data-a="sw:${c}" aria-label="${n}，${h}色" aria-pressed="${f.c==c}"><i class="${edge(c,DK)?'line':''}" style="background:${c}"></i>${n}</button>`).join('')}</div><label class="f">或自己調</label>
  <div id="sv" tabindex="0" role="slider" aria-label="濃淡和明暗，用方向鍵調整" aria-valuemin="0" aria-valuemax="100"><i></i></div><input type="range" id="hue" min="0" max="359" aria-label="色相">
  <div class="row" style="margin-top:21px"><span class="try" style="background:#fff"><b></b></span><span class="try" style="background:#111"><b></b></span><div style="flex:1"><label class="f" for="hex" style="margin-top:0">色碼</label><input type="text" id="hex" maxlength="7" autocapitalize="off" autocomplete="off" spellcheck="false"></div></div>
@@ -329,17 +421,19 @@ pals(){const H=[...'sssssss'].map(()=>'sleep').concat('eat,read,work,work,work,e
  return`${top('顏色')}<p>先選一套預設色系，再把想改的顏色調成你喜歡的樣子。</p>${PALS.map(([k,n,t])=>`<section class="pal"><div class="row sp"><div><h2>${n}</h2><p class="muted">${t}</p></div><button class="btn${S.pal==k?'':' alt'}" style="flex:none;min-width:89px" data-a="pal:${k}" ${S.pal==k?'disabled':''}>${S.pal==k?'使用中':'使用'}</button></div><div class="two">${ring(palOf(k),0)}${ring(palOf(k),1)}</div></section>`).join('')}
  <h2 style="margin:34px 0 13px">我的顏色</h2>${S.acts.filter(a=>a.id!='sleep').map(a=>`<button class="timer" data-a="edact:${a.id}" aria-label="調整${esc(a.n)}的顏色"><span class="q${white(a.c)}" style="background:${a.c}"></span><span style="flex:1">${esc(a.n)}</span>${I(ic.next,18)}</button>`).join('')}<button class="btn alt w" style="margin-top:21px" data-a="open:newact">新增顏色</button>`},
 timer(){return`${top('現在要做什麼？')}<div class="chips">${S.acts.filter(a=>a.id!='sleep').map(a=>chip(a.id,'start')).join('')}<button class="chip plain" data-a="open:newact">${I(ic.plus,18)}新增</button></div><p class="note" style="margin-top:16px">不到一小時也會算一塊，就算只是去領個包裹。</p><p class="muted" style="margin-top:10px">可以先關掉 APP，回來時會接著算。</p>`},
-settings(){const s=S.set;return`${top('設定')}<h2>外觀</h2><div class="seg" style="margin:13px 0 21px">${[['light','正常'],['dark','暗黑'],['auto','跟隨系統']].map(([a,b])=>`<button data-a="theme:${a}" aria-pressed="${(s.theme||'light')==a}">${b}</button>`).join('')}</div><h2 style="margin:34px 0 13px">顏色</h2><button class="timer" data-a="open:pals"><span style="flex:1">預設色系和調色盤</span>${I(ic.next,18)}</button><h2 style="margin:34px 0 13px">Google 行事曆與睡眠</h2>${gset()}
+settings(){const s=S.set;return`${top('設定')}<h2>外觀</h2><div class="seg" style="margin:13px 0 21px">${[['light','正常'],['dark','暗黑'],['auto','跟隨系統']].map(([a,b])=>`<button data-a="theme:${a}" aria-pressed="${(s.theme||'light')==a}">${b}</button>`).join('')}</div><h2 style="margin:34px 0 13px">顏色</h2><button class="timer" data-a="open:pals"><span style="flex:1">預設色系和調色盤</span>${I(ic.next,18)}</button><h2 style="margin:34px 0 13px">行事曆</h2><button class="timer" data-a="agenda"><span style="flex:1">打開 APP 的行事曆</span>${I(ic.next,18)}</button><h2 style="margin:34px 0 13px">Google 行事曆與睡眠</h2>${gset()}
  <h2 style="margin:34px 0 13px">自動填色</h2>${tog('自動填工作和睡眠','auto',s.auto,'從今天開始套用，手動塗的不會被蓋掉')}
  ${s.auto?`<div class="row"><div style="flex:1"><label class="f" for="wf">上班</label><select id="wf" data-s="wf">${opt(5,14,s.wf)}</select></div><div style="flex:1"><label class="f" for="wt">下班</label><select id="wt" data-s="wt">${opt(15,23,s.wt)}</select></div></div><label class="f">工作日</label><div class="row" style="gap:4px">${[1,2,3,4,5,6,0].map(d=>`<button class="chip plain" style="flex:1;padding:0;justify-content:center" data-a="wd:${d}" aria-pressed="${s.wd.includes(d)}">${WD[d]}</button>`).join('')}</div>
  <div class="row"><div style="flex:1"><label class="f" for="sf">睡覺</label><select id="sf" data-s="sf">${opt(0,2,s.sf)}${opt(21,23,s.sf)}</select></div><div style="flex:1"><label class="f" for="st">起床</label><select id="st" data-s="st">${opt(4,12,s.st)}</select></div></div>`:''}
  <label class="f">睡眠顏色</label><div class="seg" style="margin:0"><button data-a="sc:white" aria-pressed="${s.sc=='white'}">白色</button><button data-a="sc:black" aria-pressed="${s.sc=='black'}">黑色</button></div>
  <h2 style="margin:34px 0 13px">隱私與備份</h2><p>方塊、照片、行程和睡眠都只存在這支手機。按下分享時，才會產生一張圖片讓你傳出去。</p><div class="row" style="margin-top:12px"><button class="btn alt" style="flex:1" data-a="backup">備份成檔案</button><label class="btn alt" style="flex:1;text-align:center;cursor:pointer;position:relative">從備份還原<input type="file" id="rs" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;width:100%"></label></div><button class="btn alt w" style="margin-top:12px" data-a="reset">${ui.sure?'再按一次，清除所有紀錄':'清除所有紀錄'}</button>`},
 special(){const{m,q}=ui.sheet,v=SP(m)[q],f=ui.f;return`${top(SPN[q][0])}<p class="muted" style="margin-bottom:12px">${monName(m)}唯一的一塊，留給${SPN[q][1]}。</p>
- <label class="spc ${q}${f.img?' has':''}" style="width:61.8%;margin:0 auto;cursor:pointer;font-size:16px">${f.img?`<img alt="你放的照片" src="${esc(src(f.img))}">`:''}<span>${f.img?'換一張照片':'點這裡放照片'}</span><input type="file" id="ph" accept="image/*" style="position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer" aria-label="上傳照片"></label>
- <label class="f" for="stx">寫幾句話</label><textarea id="stx" data-f="txt" rows="3" maxlength="120" placeholder="發生了什麼事？">${esc(f.txt)}</textarea>
- ${q=='silver'?`<label class="f" for="sfr">和誰一起？</label><input type="text" id="sfr" data-f="fr" maxlength="12" value="${esc(f.fr)}" placeholder="好友的名字">`:''}
- <button class="btn w" style="margin-top:21px" data-a="spsave">存好</button><p style="margin-top:12px;display:flex;justify-content:center">${lock('只有自己看得到')}</p>`},
+ ${f.draft?`<div class="row sp" style="margin-bottom:13px"><span class="muted">上次還沒存好的內容，幫你留著了。</span><button style="min-height:44px;flex:none" data-a="spdrop">丟掉</button></div>`:''}
+ <div class="flip" id="flip"><div><label class="spc ${q}">${inFrame(f.img,'你放的照片','點這裡放照片')}<input type="file" id="ph" accept="image/*" style="position:absolute;z-index:4;opacity:0;inset:0;width:100%;height:100%;cursor:pointer" aria-label="上傳照片"></label><button class="spc ${q} back" data-a="flip" inert aria-label="相框背面，點一下翻回正面"><span class="eng"></span></button></div></div>
+ <div class="row" style="justify-content:center;gap:21px;margin-top:13px">${f.img?'<label for="ph" style="min-height:44px;display:grid;place-items:center;cursor:pointer">換照片</label>':''}<button style="min-height:44px" data-a="flip" id="flipb">翻到背面</button>${f.img?'<button style="min-height:44px" data-a="refx">再播動畫</button>':''}</div>
+ <label class="f" for="stx">寫幾句話，會刻在相框背面</label><textarea id="stx" data-f="txt" rows="3" maxlength="120" placeholder="發生了什麼事？">${esc(f.txt)}</textarea>
+ ${q=='silver'?`<label class="f" for="sfr">和誰一起？（可以不填）</label><input type="text" id="sfr" data-f="fr" maxlength="12" value="${esc(f.fr)}" placeholder="好友的名字">`:''}
+ <button class="btn w" style="margin-top:21px" data-a="spsave">存好</button><p id="spn" role="alert" style="text-align:center;margin-top:13px" hidden></p><p style="margin-top:12px;display:flex;justify-content:center">${lock('只有自己看得到')}</p>`},
 share(){const{kind,key,o}=ui.sheet,ks=kind=='day'?[key]:kind=='week'?range(key,7):monthDays(key);return`${top('分享回顧')}<img class="pic" data-pic="share|" alt="分享圖預覽" style="border:1px solid var(--line);max-height:330px;object-fit:contain;background:#fff">
  <p class="muted" style="margin:10px 0 4px">${o.names.length||o.time?'圖片會包含你打開的項目。':'圖片只有顏色，看不到活動和時間。'}</p>
  ${tog('公開時間順序','stime',o.time,o.time?'看得出你幾點在做什麼':'方塊依顏色排，看不出作息')}
@@ -352,7 +446,7 @@ name(){return`${top('作品完成')}<canvas data-work="${ui.sheet.id}" style="ba
 function story(){const k=ui.rk,ks=monthDays(k),l=done(ks).filter(Boolean),t=tally(l.filter(a=>a!='sleep')).slice(0,3),n=ui.story,s=SP(k);return`<div id="full" class="story" data-a="story:${n+1}"><div class="row"><div class="dots" style="flex:1">${[0,1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div><button class="icon" data-a="story:-1" aria-label="關閉">${I(ic.x)}</button></div><div class="c">${[
  `${face(120)}<h2>${monName(k)}，你收集了</h2><p class="num">${l.length}</p><h2>個方塊</h2>`,
  `<h2>這個月最常見的顏色</h2><div class="row" style="align-items:flex-end;gap:14px">${t.map(([a,c],i)=>`<div><div class="b" style="width:90px;height:${Math.max(60,220*c/t[0][1])}px;background:${col(a)};margin-bottom:12px"></div>${esc(nm(a))}<br>${c} 塊</div>`).join('')}</div>`,
- `<h2>最特別的三塊</h2>${['gold','silver','rose'].map(q=>`<div class="row" style="width:100%;text-align:left"><span class="spc ${q} ${s[q].img?'has':''}" style="width:104px;aspect-ratio:1;flex:none">${s[q].img?`<img alt="" src="${esc(src(s[q].img))}" style="height:calc(100% - 16px)">`:''}</span><p>${esc(s[q].txt||'這塊還空著，等你放進來。')}</p></div>`).join('')}`,
+ `<h2>最特別的三塊</h2>${['gold','silver','rose'].map(q=>`<div class="row" style="width:100%;text-align:left"><span class="spc ${q}" style="width:104px;aspect-ratio:1;flex:none">${inFrame(s[q].img)}</span><p>${esc(s[q].txt||'這塊還空著，等你放進來。')}</p></div>`).join('')}`,
  `<h2>這就是你的${monName(k)}</h2><canvas data-pic="month|${k}" style="max-height:60vh;width:auto;max-width:78%;background:var(--paper);padding:12px"></canvas><button class="btn" data-a="share:month|${k}">分享</button>`][n]}</div><button style="min-height:48px" data-a="story:${n+1}">${n<3?'下一頁':'看完了'}</button></div>`}
 let last='';
 function render(keep){look();const v=$('#view'),y=v.scrollTop,tx=$('.tray',v)?.scrollLeft,sy=$('#sheet')?.scrollTop;v.innerHTML=V[ui.tab]();v.className=ui.tab;if(last==ui.tab)v.scrollTop=y;else v.scrollTop=0;last=ui.tab;if(tx&&$('.tray',v))$('.tray',v).scrollLeft=tx;
@@ -364,8 +458,8 @@ let ready=null;
 async function giveFile(blob,name,ok){const f=new File([blob],name,{type:blob.type});try{if(navigator.canShare?.({files:[f]})&&/iPhone|iPad|Android/.test(navigator.userAgent)){await navigator.share({files:[f]});return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast(ok)}catch(e){if(e.name!='AbortError')toast('沒有成功，再按一次試試')}}
 const saveFile=(c,name)=>new Promise(r=>c.toBlob(b=>r(giveFile(b,name,'圖片存好了')),'image/png'));
 async function sync(){if(busy)return;if(!G.valid())return G.login();busy=true;render();
- const from=add(TODAY,-30),to=add(TODAY,30),old=S.sync||{},g=G.info(),n={at:Date.now(),from,to,ev:old.ev||[],sl:old.sl||[]};
- try{if(!g.cal)n.eCal='沒有授權';else{const l=await G.calendars();S.cals=Object.fromEntries(l.map(c=>[c.id,{n:c.n,on:S.cals[c.id]?.on??c.on}]));n.ev=await G.events(l.filter(c=>S.cals[c.id].on),+D(from),+D(add(to,1)))}}catch(e){n.eCal=G.say(e,'行事曆')}
+ const from=add(TODAY,-30),to=add(TODAY,30),old=S.sync||{},g=G.info(),n={at:Date.now(),from,to,ev:old.ev||[],ad:old.ad||[],sl:old.sl||[]};
+ try{if(!g.cal)n.eCal='沒有授權';else{const l=await G.calendars();S.cals=Object.fromEntries(l.map(c=>[c.id,{n:c.n,on:S.cals[c.id]?.on??c.on}]));const e=await G.events(l.filter(c=>S.cals[c.id].on),+D(from),+D(add(to,1)));n.ev=e.filter(x=>!x.all);n.ad=e.filter(x=>x.all)}}catch(e){n.eCal=G.say(e,'行事曆')}
  try{if(!g.sleep)n.eSl='沒有授權';else n.sl=await G.sleep(+D(from))}catch(e){n.eSl=G.say(e,'睡眠')}
  busy=false;if(!G.info().ever){render();return}S.sync=n;reauto();render();toast(n.eCal||n.eSl?[n.eCal&&'行事曆：'+n.eCal,n.eSl&&'睡眠：'+n.eSl].filter(Boolean).join('　'):`更新好了：${n.ev.length} 個行程、${n.sl.length} 筆睡眠`)}
 /* 新顏色先給一個和現有顏色離得最遠的 */
@@ -376,18 +470,29 @@ function tune(src){const e=$('#sv');if(!e)return;const[h,s,v]=ui.hsv,c=src=='hex
  const l=[...S.acts.filter(a=>a.id!=ui.f.aid&&a.id!='sleep').map(a=>[far(a.c,c),`「${a.n}」`]),[far(col('sleep'),c),'「睡眠」'],...Object.entries(SPC).map(([k,q])=>[far(q,c),` ${SPN[k][0]} `])].sort((a,b)=>a[0]-b[0])[0];$('#near').textContent=l[0]<.065?`和${l[1]}很接近，圓環上可能不好分辨。`:edge(c,0)||edge(c,1)?'和底色接近的時候會自動加上外框。':'黑底和白底都看得到，字色會自動換成黑或白。'}
 const A={
 tab(t){ui.tab=t;ui.sheet=null;ui.story=-1;render()},day(d){ui.day=d;ui.sheet=null;ui.wk=null;ui.brush=null;render()},wk(d){ui.wk=d;render()},open(k){if(k=='newact'){ui.f={...ui.f,an:'',c:freeCol(),aid:null};ui.hsv=toHsv(ui.f.c)}ui.sure=false;open(k)},
-close(){const b=ui.sheet?.k=='newact'&&['plan','timer','pals'].includes(ui.back?.k)?ui.back:null;ui.sheet=b;ui.back=null;render()},
+close(){if(ui.sheet?.k=='special'){clearTimeout(spT);spDraft()}const b=ui.sheet?.k=='event'&&ui.sheet.ret?{k:'agenda'}:ui.sheet?.k=='newact'&&['plan','event','timer','pals'].includes(ui.back?.k)?ui.back:null;ui.sheet=b;ui.back=null;render()},
 brush(b){if(b&&b!='erase')ui.last=b;ui.brush=ui.brush==b?null:b||null;render();const c=$('#tray [aria-pressed=true]');if(c){const t=$('#tray');t.scrollLeft=c.offsetLeft-t.offsetLeft-(t.clientWidth-c.offsetWidth)/2}},
-plan(h){h=+h;const c=ui.f=(c=>({d:ui.day,from:h,to:h+1,a:c?.a||null,n:c?.n||'',edit:false}))(null);open('plan');void c},
-cell(h){const c=day(ui.day)[h];ui.f={d:ui.day,from:h,to:h+1,a:c?.a||null,n:c?.n||'',n0:c?.n,src:c?.s,edit:true};open('plan')},
+agenda(){ui.ad=ui.day;ui.sheet={k:'agenda'};ui.back=null;render()},ad(k){ui.ad=k;render()},am(n){const k=ui.ad,d=K(new Date(+k.slice(0,4),+k.slice(5,7)-1+ +n,1));ui.ad=d.slice(0,7)==TODAY.slice(0,7)?TODAY:d;render()},
+evnew(k){ui.f={id:0,k,d:k,n:'',a:ui.last&&ui.last!='erase'?ui.last:'friend',all:false,st:'09:00',en:'10:00',rep:'',note:''};if(k==TODAY){const h=Math.min(23,Math.floor(NOW/60)+1);ui.f.st=toT(h*60);ui.f.en=toT(h*60+60)}open('event',{ret:1})},
+evedit(x){const[id,k]=x.split('|'),v=S.ev.find(v=>v.id==id);ui.f={note:'',...v,k,st:toT(v.st),en:toT(v.en),all:!!v.all};open('event',{ret:ui.sheet?.k=='agenda'})},evall(){ui.f.all=!ui.f.all;render()},evg(){toast('這是 Google 行事曆的行程，要在 Google 裡修改')},
+evsave(){const f=ui.f,st=toM(f.st||'0:0'),en=toM(f.en||'0:0')||1440,o=S.ev.find(v=>v.id==f.id);if(!/^\d{4}-\d\d-\d\d$/.test(f.d))return toast('選一下日期');if(f.d!=o?.d&&f.d!=f.k&&(f.d<add(TODAY,-366)||f.d>add(TODAY,1830)))return toast('日期要在一年前到五年後之間');if(!f.all&&(!f.st||!f.en))return toast('選一下開始和結束的時間');if(!f.all&&en<=st)return toast('結束時間要比開始晚');
+ snap();const v={id:o?.id||'e'+Date.now(),d:o?.rep&&f.d==f.k?o.d:f.d,n:f.n.trim(),a:f.a,all:!!f.all,st,en,rep:f.rep,note:(f.note||'').trim(),...(o?.skip?{skip:o.skip}:{})};S.ev=o?S.ev.map(q=>q==o?v:q):[...S.ev,v];
+ /* 自己排的行程可以放回以前清掉的格子 */
+ const ks=evDays(v),hs=evHours(v);for(const k of ks)if(evOn(v,k))for(const h of hs)if(!day(k)[h]||day(k)[h].e==v.id)delete S.del[k+'|'+h];reauto();
+ const l=ks.filter(k=>evOn(v,k)).flatMap(k=>hs.map(h=>day(k)[h]?.e==v.id)),p=l.filter(Boolean).length,q=l.length-p;A.evdone(o?.rep&&f.d==f.k?f.k:f.d);
+ toast(v.all?'放進行事曆了':!p&&q?'放進行事曆了，這段時間已經有顏色，方塊沒有動':q?`放進行事曆了，有 ${q} 格已經有顏色，沒有動`:v.rep?`放進行事曆了，${REP[v.rep]}都會出現`:`放進行事曆了，變成 ${p} 塊`,true)},
+evdel(one){const f=ui.f,o=S.ev.find(v=>v.id==f.id);snap();S.ev=one?S.ev.map(v=>v==o?{...o,skip:[...o.skip||[],f.k]}:v):S.ev.filter(v=>v!=o);reauto();A.evdone(f.k);toast(one?`${label(f.k)}的刪掉了`:'行程刪掉了',true)},
+evdone(k){if(ui.sheet.ret){ui.ad=k;ui.sheet={k:'agenda'}}else{ui.day=k;ui.sheet=null}ui.back=null;render()},
+plan(h){A.evnew(ui.day);ui.f.st=toT(h*60);ui.f.en=toT(h*60+60);ui.sheet.ret=0;render()},
+cell(h){const c=day(ui.day)[h];if(c?.e&&S.ev.some(v=>v.id==c.e))return A.evedit(c.e+'|'+ui.day);ui.f={d:ui.day,from:h,to:h+1,a:c?.a||null,n:c?.n||'',n0:c?.n,src:c?.s,edit:true};open('plan')},
 pick(a){ui.f.a=a;render()},
 saveplan(){const f=ui.f;f.from=+f.from;f.to=+f.to;if(f.to<=f.from)return toast('結束時間要比開始晚');snap();for(let h=f.from;h<f.to;h++)mine(f.d,h,{a:f.a,s:'me',...(f.n.trim()?{n:f.n.trim()}:{})});if(f.src=='cal'&&f.n0){S.map[f.n0]=f.a;reauto()}ui.day=f.d;ui.sheet=null;render();toast(`放好 ${f.to-f.from} 塊`,true)},
 wipe(){snap();mine(ui.f.d,ui.f.from,null);ui.sheet=null;render();toast('清掉了',true)},
 sw(c){ui.f.c=c;ui.hsv=toHsv(c);tune('hex');$('#hex').value=c},
 edact(id){const a=act(id);ui.f={an:a.n,c:a.c,aid:id};ui.hsv=toHsv(a.c);open('newact')},
 pal(k){const n=palOf(k);S.acts.forEach(a=>{if(n[a.id]&&PALS.some(q=>palOf(q[0])[a.id]==a.c))a.c=n[a.id]});S.pal=k;render();toast('換好了，自己調過的顏色沒有動')},
-saveact(){const n=(ui.f.an||'').trim();if(!n)return toast('先幫這個顏色取個名字');if(ui.f.aid){Object.assign(act(ui.f.aid),{n,c:ui.f.c});ui.sheet={k:'pals'};ui.back=null;render();return toast(`「${n}」存好了`)}const id='u'+Date.now();S.acts.push({id,n,c:ui.f.c});const b=ui.back;if(b?.k=='plan'){ui.f.a=id;ui.sheet=b}else if(b?.k=='timer'||b?.k=='pals')ui.sheet=b;else{ui.sheet=null;ui.brush=id;ui.tab='today'}ui.back=null;render();const t=$('#tray');if(t&&!ui.sheet)t.scrollLeft=9999;toast(`加好「${n}」了`)},
-undo(){if(ui.undo.length){const u=JSON.parse(ui.undo.pop());[S.days,S.del]=u;if(u[2]&&!S.timer)S.timer=u[2];$('#toast').hidden=true;render()}},
+saveact(){const n=(ui.f.an||'').trim();if(!n)return toast('先幫這個顏色取個名字');if(ui.f.aid){Object.assign(act(ui.f.aid),{n,c:ui.f.c});ui.sheet={k:'pals'};ui.back=null;render();return toast(`「${n}」存好了`)}const id='u'+Date.now();S.acts.push({id,n,c:ui.f.c});const b=ui.back;if(b?.k=='plan'||b?.k=='event'){ui.f.a=id;ui.sheet=b}else if(b?.k=='timer'||b?.k=='pals')ui.sheet=b;else{ui.sheet=null;ui.brush=id;ui.tab='today'}ui.back=null;render();const t=$('#tray');if(t&&!ui.sheet)t.scrollLeft=9999;toast(`加好「${n}」了`)},
+undo(){if(ui.undo.length){const u=JSON.parse(ui.undo.pop());[S.days,S.del,S.ev]=u;if(u[3]&&!S.timer)S.timer=u[3];$('#toast').hidden=true;render()}},
 
 start(a){S.timer={a,t0:Date.now()};ui.day=TODAY;ui.sheet=null;ui.tab='today';ui.brush=null;render();$('#view').scrollTop=0},
 stop(){const n=blocks(),a=S.timer.a,l=slots();snap();ui.undo.push(JSON.stringify([...JSON.parse(ui.undo.pop()),S.timer]));l.forEach(([k,h])=>mine(k,h,{a,s:'me'}));S.timer=null;ui.tab='today';ui.day=TODAY;render();toast(`${nm(a)}，填好 ${n} 塊`,true)},
@@ -396,13 +501,22 @@ story(n){n=+n;ui.story=n>3?-1:n;render()},
 share(x){const[kind,key]=x.split('|');ui.story=-1;ui.back=null;ui.sheet={k:'share',kind,key,o:{names:[],time:false}};render()},
 ssp(){ui.sheet.o.nosp=!ui.sheet.o.nosp;render()},stime(){ui.sheet.o.time=!ui.sheet.o.time;render()},sname(a){const o=ui.sheet.o;o.names=o.names.includes(a)?o.names.filter(b=>b!=a):[...o.names,a];render()},
 savepic(){const s=ui.sheet;return saveFile(picture(s.kind,s.key,s.o),`emerald-${s.key}.png`)},
-special(x){const[m,q]=x.split('|');ui.f={txt:'',img:'',...SP(m)[q]};open('special',{m,q})},
-spsave(){const{m,q}=ui.sheet,f=ui.f;if(!f.img&&!f.txt.trim())return toast('放一張照片或寫幾個字吧');if(q=='silver'&&!(f.fr||'').trim())return toast('寫下是和誰一起完成的');SP(m)[q]={img:f.img,txt:f.txt,...(q=='silver'?{fr:f.fr.trim()}:{})};ui.sheet=null;render();toast(save()?'收好了，這個月的重要時刻':'手機空間不夠，請先備份再刪掉舊照片')},
+special(x){ui.ph=0;const[m,q]=x.split('|');ui.f={txt:'',img:'',...SP(m)[q],...(S.dr?.[x]?{...S.dr[x],draft:1}:{})};open('special',{m,q})},spdrop(){const{m,q}=ui.sheet;delete S.dr[m+'|'+q];A.special(m+'|'+q)},
+putPh(i){ui.f.img=i;spDraft();A.refx()},refx(){render();$('#sheet').scrollTop=0;const{m,q}=ui.sheet,f=ui.f,txt=f.txt.trim();f.eng=txt;reveal({m,q,img:f.img,txt,to:$('#flip').getBoundingClientRect()})},
+flip(){const e=$('#flip'),on=e.classList.toggle('on');engFit($('.eng',e),ui.f.txt.trim());$('label',e).inert=on;$('.back',e).inert=!on;$('#flipb').textContent=on?'翻回正面':'翻到背面'},
+spsave(){const{m,q}=ui.sheet,f=ui.f,old=SP(m)[q];document.activeElement?.blur();
+ if(ui.ph){ui.ph=2;return spNote('照片處理好就會幫你存')}if(!f.img&&!f.txt.trim())return spNote('放一張照片或寫幾個字，就可以存了');
+ clearTimeout(spT);const key=m+'|'+q,dr=S.dr?.[key];if(dr)delete S.dr[key];SP(m)[q]={img:f.img,txt:f.txt,...(q=='silver'?{fr:(f.fr||'').trim()}:{})};
+ /* 真的寫進手機才算存好；寫不進去就留在這一頁，內容不會不見 */
+ if(!save()){SP(m)[q]=old;if(dr)S.dr[key]=dr;save();if(f.img&&!f.small){f.small=1;const i=new Image;i.onload=()=>{f.img=shrink(i,480);if(ui.f==f&&ui.sheet?.k=='special')A.spsave()};i.src=f.img;return spNote('空間不夠，正在把照片縮小再試一次')}return spNote('還沒存進去：手機空間不夠。請到設定備份，再換一張小一點的照片試試')}
+ const t=f.txt.trim(),cut=t&&t!=(old.txt||'').trim()&&t!=f.eng,from=$('#flip').getBoundingClientRect();ui.sheet=null;render();const msg='收好了，這個月的重要時刻';
+ /* 新寫的字還沒刻過，存好時刻上去，再落回畫面上的相框 */
+ const e=cut&&$(`#view [data-a="special:${m}|${q}"]`);if(!cut)return toast(msg);e?.scrollIntoView({block:'nearest'});reveal({mode:'text',m,q,img:f.img,txt:t,from,to:e?.getBoundingClientRect()}).then(()=>toast(msg))},
 auto(){S.set.auto=!S.set.auto;reauto();render()},wd(d){d=+d;const w=S.set.wd;S.set.wd=w.includes(d)?w.filter(x=>x!=d):[...w,d];reauto();render()},sc(c){S.set.sc=c;render()},theme(t){S.set.theme=t;render()},
 fix(k){ui.sheet=null;ui.tab='today';ui.day=k;render()},
 connect(){G.login()},sync(){return sync()},
 saveid(){const v=(ui.f.cid||'').trim();if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(v))return toast('ID 的結尾應該是 .apps.googleusercontent.com');G.setId(v);render();toast('存好了，接著按「連接 Google」')},
-gout(){G.logout();S.sync&&(S.sync.ev=[],S.sync.sl=[]);reauto();S.sync=null;S.cals={};render();toast('已中斷連接，行程和睡眠也拿掉了')},
+gout(){G.logout();S.sync&&(S.sync.ev=[],S.sync.ad=[],S.sync.sl=[]);reauto();S.sync=null;S.cals={};render();toast('已中斷連接，行程和睡眠也拿掉了')},
 calsel(i){S.cals[i].on=!S.cals[i].on;render();return sync()},
 backup(){return giveFile(new Blob([JSON.stringify(S)],{type:'application/json'}),`emerald-${TODAY}.json`,'備份好了')},
 reset(){if(!ui.sure){ui.sure=true;return render()}G.logout();S=seed();reauto();Object.assign(ui,{tab:'today',day:TODAY,brush:null,sheet:{k:'welcome'},undo:[],bundo:[],guide:null,sure:false});render()},
@@ -414,32 +528,42 @@ named(){const w=S.works.find(w=>w.id==ui.sheet.id);w.n=ui.f.wn.trim()||'新作�
 work(id){open('work',{id:+id})},unmake(id){S.works=S.works.filter(w=>w.id!=id);ui.sheet=null;render();toast('方塊都回到回憶庫了')},
 savework(id){const w=S.works.find(w=>w.id==id);return saveFile(beads(document.createElement('canvas'),w.cells,{iron:w.iron,w:1280,bg:'#ffffff'}),'emerald-work.png')},
 };
-document.addEventListener('click',e=>{if(e.timeStamp-swiped<400)return;if(e.target.id=='shade')return A.close();const b=e.target.closest('[data-a]');if(b&&!b.disabled){$('#toast').hidden=true;const s=b.dataset.a,i=s.indexOf(':');A[i<0?s:s.slice(0,i)](i<0?'':s.slice(i+1));return}const c=e.target.closest('#grid [data-h]');if(c&&(!ui.brush||e.detail==0)){if(ui.brush){snap();put(+c.dataset.h);render()}else A.cell(+c.dataset.h)}});
+document.addEventListener('click',e=>{if(held){held=false;return}if(e.timeStamp-swiped<400)return;if(e.target.id=='shade')return A.close();const b=e.target.closest('[data-a]');if(b&&!b.disabled){$('#toast').hidden=true;const s=b.dataset.a,i=s.indexOf(':');A[i<0?s:s.slice(0,i)](i<0?'':s.slice(i+1));return}const c=e.target.closest('#grid [data-h]');if(c&&(!ui.brush||e.detail==0)){if(ui.brush){snap();put(+c.dataset.h);render()}else A.cell(+c.dataset.h)}});
 document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('path[data-h],.core')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}if(e.key=='Escape'){if(ui.story>=0)A.story(-1);else if(ui.sheet)A.close()}});
 {let on=false;const mv=e=>{const b=$('#sv').getBoundingClientRect(),q=(v,a,l)=>Math.max(0,Math.min(1,(v-a)/l));ui.hsv=[ui.hsv[0],q(e.clientX,b.x,b.width),1-q(e.clientY,b.y,b.height)];tune()};
 document.addEventListener('pointerdown',e=>{if(e.target.id=='sv'){on=true;e.target.setPointerCapture(e.pointerId);mv(e)}});document.addEventListener('pointermove',e=>{if(on&&$('#sv'))mv(e)});for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>on=false)}
 document.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(e.target.id=='sv'&&k){e.preventDefault();const z=(v,d)=>Math.max(0,Math.min(1,v+d*.02));ui.hsv=[ui.hsv[0],z(ui.hsv[1],k[0]),z(ui.hsv[2],k[1])];tune()}});
-document.addEventListener('input',e=>{if(e.target.id=='hue'){ui.hsv[0]=+e.target.value;return tune('hue')}if(e.target.id=='hex'){const v='#'+e.target.value.replace(/[^0-9a-f]/gi,'').toLowerCase();if(v.length==7){ui.f.c=v;ui.hsv=toHsv(v);tune('hex')}return}if(e.target.id=='an')setTimeout(()=>tune('hex'));const f=e.target.dataset.f;if(f){ui.f[f]=e.target.value;if(f=='from'&&+ui.f.to<=+e.target.value){ui.f.to=+e.target.value+1;$('#pt').value=ui.f.to}}});
-document.addEventListener('change',async e=>{const t=e.target;if(t.id=='rs'&&t.files[0]){try{const b=JSON.parse(await t.files[0].text());if(b.v!==1||!b.days||!Array.isArray(b.acts)||!b.acts.every(a=>/^#[0-9a-f]{6}$/i.test(a.c)&&/^\w+$/.test(a.id)))throw 0;S=b;repal();reauto();ui.sheet=null;ui.day=TODAY;ui.undo=[];render();toast('還原好了')}catch{toast('這不是 EMERALD 的備份檔')}return}if(t.dataset.s){S.set[t.dataset.s]=+t.value;reauto();render()}if(t.id=='hex')tune();
- if(t.id=='ph'&&t.files[0]){const u=URL.createObjectURL(t.files[0]),i=new Image;i.onload=()=>{const z=Math.min(1,720/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*z;c.height=i.height*z;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ui.f.img=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(u);if(ui.sheet?.k=='special')render()};i.onerror=()=>toast('這張照片打不開，換 JPG 或 PNG 試試');i.src=u}});
+document.addEventListener('input',e=>{if(e.target.id=='hue'){ui.hsv[0]=+e.target.value;return tune('hue')}if(e.target.id=='hex'){const v='#'+e.target.value.replace(/[^0-9a-f]/gi,'').toLowerCase();if(v.length==7){ui.f.c=v;ui.hsv=toHsv(v);tune('hex')}return}if(e.target.id=='an')setTimeout(()=>tune('hex'));const f=e.target.dataset.f;if(f){ui.f[f]=e.target.value;if((f=='txt'||f=='fr')&&ui.sheet?.k=='special'){clearTimeout(spT);spT=setTimeout(()=>ui.sheet?.k=='special'&&spDraft(),400);$('#spn').hidden=true}if(f=='txt'&&$('#flip.on'))engFit($('#flip .eng'),ui.f.txt.trim());if(f=='st'&&ui.f.st&&$('#een')&&(toM(ui.f.en||'0:0')||1440)<=toM(ui.f.st))$('#een').value=ui.f.en=toT(Math.min(1440,toM(ui.f.st)+60));if(f=='from'&&+ui.f.to<=+e.target.value){ui.f.to=+e.target.value+1;$('#pt').value=ui.f.to}}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.id=='rs'&&t.files[0]){try{const b=JSON.parse(await t.files[0].text());if(b.v!==1||!b.days||!Array.isArray(b.acts)||!b.acts.every(a=>/^#[0-9a-f]{6}$/i.test(a.c)&&/^\w+$/.test(a.id))||b.ev&&!(Array.isArray(b.ev)&&b.ev.every(okEv)))throw 0;S=b;repal();reauto();ui.sheet=null;ui.day=TODAY;ui.undo=[];render();toast('還原好了')}catch{toast('這不是 EMERALD 的備份檔')}return}if(t.dataset.s){S.set[t.dataset.s]=+t.value;reauto();render()}if(t.id=='hex')tune();
+ if(t.id=='ph'&&t.files[0]){const u=URL.createObjectURL(t.files[0]),i=new Image,f=ui.f,end=m=>{const w=ui.ph;ui.ph=0;URL.revokeObjectURL(u);if(ui.f!=f||ui.sheet?.k!='special')return;if(m)return spNote(m);if(w==2){f.img=pic;A.spsave()}else A.putPh(pic)};let pic;ui.ph=1;spNote('照片處理中');
+  i.onload=()=>{try{pic=shrink(i);end()}catch{end('這張照片太大，先截圖再放截圖試試')}};i.onerror=()=>end('這張照片打不開，換 JPG 或 PNG 試試');i.src=u;t.value=''}});
 /* 塗色與拼豆的滑動 */
 let drag=null;
 function put(h){const c=day(ui.day)[h];if(ui.brush=='erase'){if(!c)return}else if(c?.a==ui.brush&&!c.n)return;mine(ui.day,h,ui.brush=='erase'?null:{a:ui.brush,s:'me'});paintCell(h);$('#grid .lab').innerHTML=ringText(ui.day);if($('#core'))$('#core').innerHTML=core()}
 function peg(e){const b=$('#board');if(!b)return;const r=b.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*16),y=Math.floor((e.clientY-r.top)/r.height*16);if(x<0||y<0||x>15||y>15)return;const i=y*16+x,v=ui.tool=='rm'?null:ui.bead;if(S.board[i]==v)return;if(v&&drag.left<=0)return toast('這個顏色用完了');if(v)drag.left--;S.board[i]=v;paintPics()}
 document.addEventListener('pointerdown',e=>{if(e.button)return;const c=e.target.closest?.('#grid [data-h]');if(c&&ui.brush){snap();drag={k:'g'};put(+c.dataset.h)}else if(e.target.id=='board'){ui.bundo.push([...S.board]);drag={k:'b',left:stock()[ui.bead]||0};peg(e)}});
 document.addEventListener('pointermove',e=>{if(!drag)return;if(drag.k=='b')return peg(e);const c=document.elementFromPoint(e.clientX,e.clientY)?.closest('#grid [data-h]');if(c)put(+c.dataset.h)});
-let sw=null,swiped=-1e4;
-const swEnd=e=>{if(!sw)return;const{x,y,b}=sw,dx=e.clientX-x,go=e.type=='pointerup'&&Math.abs(dx)>=24&&Math.abs(dx)>Math.abs(e.clientY-y);sw=null;if(!go){b.style.transform='';return}
+/* 左上角日期：左右撥換日，長按半秒打開行事曆。held 吃掉長按放開時的那一下點擊 */
+let sw=null,swiped=-1e4,held=false,lp;const swOff=()=>{clearTimeout(lp);sw?.b.classList.remove('hold')};
+const swEnd=e=>{swOff();if(!sw)return;const{x,y,b}=sw,dx=e.clientX-x,go=e.type=='pointerup'&&Math.abs(dx)>=24&&Math.abs(dx)>Math.abs(e.clientY-y);sw=null;if(!go){b.style.transform='';return}
  swiped=e.timeStamp;A.day(add(ui.day,dx<0?1:-1));if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('.head>button').animate([{transform:`translateX(${dx<0?34:-34}px)`,opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'})};
-document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('.head>button:first-child');if(b&&!e.button&&e.isPrimary)sw={x:e.clientX,y:e.clientY,b}});
-document.addEventListener('pointermove',e=>{if(sw&&e.isPrimary)sw.b.style.transform=`translateX(${Math.max(-34,Math.min(34,(e.clientX-sw.x)/2))}px)`});
+document.addEventListener('pointerdown',e=>{held=false;swOff();sw=null;const b=e.target.closest?.('.head>button:first-child');if(b&&!e.button&&e.isPrimary){sw={x:e.clientX,y:e.clientY,b};b.classList.add('hold');lp=setTimeout(()=>{swOff();sw=null;held=true;A.agenda()},500)}});
+/* 鍵盤打開時，iPhone 偶爾會吃掉第一下點擊；手指在「存好」上放開卻沒有觸發，就補按一次 */
+{let b=null,hit=0;document.addEventListener('pointerdown',e=>{b=e.target.closest?.('[data-a="spsave"]')});document.addEventListener('pointercancel',()=>b=null);document.addEventListener('click',()=>hit++,true);
+document.addEventListener('pointerup',e=>{const q=b,n=hit;b=null;if(q&&e.target.closest?.('[data-a="spsave"]')==q)setTimeout(()=>{if(hit==n&&q.isConnected)A.spsave()},400)})}
+document.addEventListener('contextmenu',e=>{if(held||e.target.closest?.('.head>button:first-child'))e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(sw&&e.isPrimary&&Math.hypot(e.clientX-sw.x,e.clientY-sw.y)>8)swOff();if(sw&&e.isPrimary)sw.b.style.transform=`translateX(${Math.max(-34,Math.min(34,(e.clientX-sw.x)/2))}px)`});
 document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',swEnd);
 const end=()=>{if(drag){drag=null;setTimeout(()=>render())}};document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+/* 鍵盤打開時讓出它的高度，按鈕才捲得到；提示跟著看得到的範圍走；收起後把畫面歸位，免得點的位置偏掉 */
+{const v=window.visualViewport,r=document.documentElement.style,typing=()=>document.activeElement?.matches('textarea,input[type=text]');
+if(v){const fit=()=>{const h=innerHeight-v.height*v.scale;r.setProperty('--kb',(typing()&&h>120?h:0)+'px');r.setProperty('--vt',(typing()?v.offsetTop:0)+'px')};v.addEventListener('resize',()=>{fit();if(typing())document.activeElement.scrollIntoView({block:'nearest'})});v.addEventListener('scroll',fit);
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!typing()){fit();scrollTo(0,0)}},80))}}
 /* 每秒只換文字，整圈每分鐘重畫一次，才不會吃掉正在按的那一下 */
 let beat='';
 setInterval(()=>{if(!$('#core')||drag)return;const e=$('.core .el');if(S.timer&&e)e.textContent=hms((Date.now()-S.timer.t0)/6e4);const b=S.timer?mins():clock(NOW);if(b!==beat){beat=b;ringTick()}},1000);
 /* 換日、換小時、重新打開 */
-function wake(){const d=TODAY,h=Math.floor(NOW/60);tick();const nd=d!=TODAY;if(nd){reauto();if(ui.day==d)ui.day=TODAY;ui.rk=ui.rev=='day'?add(TODAY,-1):ui.rk;}if(!ui.sheet&&!drag&&ui.story<0&&S.hello!=TODAY&&TODAY>S.first){S.hello=TODAY;ui.sheet={k:'hello'};render()}else if((nd||h!=Math.floor(NOW/60))&&!ui.sheet&&!drag)render();if(G.valid()&&Date.now()-(S.sync?.at||0)>9e5&&!ui.sheet?.k?.match(/plan|special|newact/))sync()}
+function wake(){const d=TODAY,h=Math.floor(NOW/60);tick();const nd=d!=TODAY;if(nd){reauto();if(ui.day==d)ui.day=TODAY;ui.rk=ui.rev=='day'?add(TODAY,-1):ui.rk;}if(!ui.sheet&&!drag&&ui.story<0&&S.hello!=TODAY&&TODAY>S.first){S.hello=TODAY;ui.sheet={k:'hello'};render()}else if((nd||h!=Math.floor(NOW/60))&&!ui.sheet&&!drag)render();if(G.valid()&&Date.now()-(S.sync?.at||0)>9e5&&!ui.sheet?.k?.match(/plan|event|special|newact/))sync()}
 mq.addEventListener('change',()=>{if(S.set.theme=='auto'&&!drag)render()});
 setInterval(wake,2e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});addEventListener('pageshow',e=>{if(e.persisted)wake()});
 const back=G.arrive();reauto();
