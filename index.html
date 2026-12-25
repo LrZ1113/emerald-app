@@ -152,7 +152,7 @@ const HUES=[['紅','罌粟','#e41937','石榴','#a3122f'],['橙','柑橘','#f583
 const PIDS='work eat sport event friend family read show misc'.split(' '),PALS=[['pop','普普','高彩度、平塗，九個顏色繞色環一圈','#1a5fc8 #fce414 #e41937 #1f9d4d #f0569a #42b7ea #6b3fa3 #f5831f #b4d433'],['enamel','琺瑯','每一色在黑底和白底都一樣鮮明','#1f5dc2 #df772a #d23433 #2c9064 #d14184 #2d9dc1 #7c4fbb #875441 #bf79c3'],['mineral','礦石','同樣黑白都清楚，彩度降低，比較沉穩','#3c6598 #c08252 #a54741 #4d8568 #b96483 #639aad #735b96 #72594b #b586b3'],['primary','三原色','紅黃藍為主，對比最強，黃色在白底較淡','#1745c2 #f4ce23 #df2321 #158561 #f4741e #61b7de #593888 #855641 #ed9cb5'],['classic','原本的顏色','改版前的預設','#1f4e9e #f2b705 #d8322a #5fa8a0 #ec7a2d #8bb8d4 #5b4a8a #8a6648 #e59aa6']];
 const palOf=k=>Object.fromEntries(PIDS.map((a,i)=>[a,PALS.find(q=>q[0]==k)[3].split(' ')[i]]));
 
-const SPN={gold:['金色方塊','這個月最開心的瞬間'],silver:['銀色方塊','和好友一起完成'],rose:['玫瑰金方塊','和家人伴侶最重要的時刻']};
+const SPN={gold:['Gold','這個月最開心的瞬間'],silver:['Platinum','和好友一起完成'],rose:['Rose Gold','和家人伴侶最重要的時刻']};
 const rr=(x,X,Y,s,r)=>x.roundRect?x.roundRect(X,Y,s,s,r):x.rect(X,Y,s,s);
 const SPC={gold:'#c2a057',silver:'#aab2b9',rose:'#c48f7f'};
 const SPG={gold:'#8f6b2a #d9b866 #fff3c9 #caa048 #9a7430 #e3c67c',silver:'#7d858c #cfd5da #ffffff #b3bac0 #858d94 #dde1e5',rose:'#9a5f4e #dca28f #ffe6dc #cd8d79 #a2674f #ebb9a8'},SPAT=[0.0,0.22,0.42,0.58,0.78,1.0];
@@ -373,7 +373,7 @@ const freeCol=()=>{let b,m=-1;for(const[,c]of NAMED){const d=Math.min(...S.acts.
 /* 調色盤：只更新畫面上的元件，拖曳時不重畫 */
 function tune(src){const e=$('#sv');if(!e)return;const[h,s,v]=ui.hsv,c=src=='hex'?ui.f.c:ui.f.c=hsv2(h,s,v),t=$('i',e);e.style.background=`linear-gradient(0deg,#000,transparent),linear-gradient(90deg,#fff,${hsv2(h,1,1)})`;t.style.left=s*100+'%';t.style.top=(1-v)*100+'%';t.style.background=c;e.setAttribute('aria-valuenow',Math.round(v*100));e.setAttribute('aria-valuetext',`濃度 ${Math.round(s*100)}，亮度 ${Math.round(v*100)}`);if(src!='hue')$('#hue').value=Math.round(h);if(src!='hex')$('#hex').value=c;document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a=='sw:'+c));
  const n=(ui.f.an||'').trim()||'文字';document.querySelectorAll('.try').forEach((q,i)=>{const b=$('b',q);b.textContent=n.slice(0,4);b.style.cssText=`background:${c};color:${inkOn(c)};${edge(c,i)?`box-shadow:0 0 0 1px ${i?'#fff':'#111'}`:''}`});
- const l=[...S.acts.filter(a=>a.id!=ui.f.aid&&a.id!='sleep').map(a=>[far(a.c,c),`「${a.n}」`]),[far(col('sleep'),c),'「睡眠」'],...Object.entries(SPC).map(([k,q])=>[far(q,c),SPN[k][0]])].sort((a,b)=>a[0]-b[0])[0];$('#near').textContent=l[0]<.065?`和${l[1]}很接近，圓環上可能不好分辨。`:edge(c,0)||edge(c,1)?'和底色接近的時候會自動加上外框。':'黑底和白底都看得到，字色會自動換成黑或白。'}
+ const l=[...S.acts.filter(a=>a.id!=ui.f.aid&&a.id!='sleep').map(a=>[far(a.c,c),`「${a.n}」`]),[far(col('sleep'),c),'「睡眠」'],...Object.entries(SPC).map(([k,q])=>[far(q,c),` ${SPN[k][0]} `])].sort((a,b)=>a[0]-b[0])[0];$('#near').textContent=l[0]<.065?`和${l[1]}很接近，圓環上可能不好分辨。`:edge(c,0)||edge(c,1)?'和底色接近的時候會自動加上外框。':'黑底和白底都看得到，字色會自動換成黑或白。'}
 const A={
 tab(t){ui.tab=t;ui.sheet=null;ui.story=-1;render()},day(d){ui.day=d;ui.sheet=null;ui.wk=null;ui.brush=null;render()},wk(d){ui.wk=d;render()},open(k){if(k=='newact'){ui.f={...ui.f,an:'',c:freeCol(),aid:null};ui.hsv=toHsv(ui.f.c)}ui.sure=false;open(k)},
 close(){const b=ui.sheet?.k=='newact'&&['plan','timer','pals'].includes(ui.back?.k)?ui.back:null;ui.sheet=b;ui.back=null;render()},
