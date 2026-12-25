@@ -71,7 +71,7 @@ nav button[aria-current=true]:before{content:"";position:absolute;top:-1px;left:
 .ring.paint{touch-action:none}
 .ring path[data-h]{cursor:pointer}.ring path:focus-visible{outline:none;stroke:var(--ink);stroke-width:4}
 .ring text{pointer-events:none;text-anchor:middle;dominant-baseline:central;font-size:15.5px;fill:var(--ink)}
-.ring .t{font-size:13px;fill:var(--soft)}.core{cursor:pointer}.core:focus-visible{outline:none}.core:focus-visible circle{stroke:var(--ink);stroke-width:4}.core .nm{font-size:16px}.core .el{font:700 26px var(--serif)}.core .do{font-size:13px}
+.ring .t{font-size:13px;fill:var(--soft)}.core{cursor:pointer}.core:focus-visible{outline:none}.core:focus-visible circle{stroke:var(--ink);stroke-width:4}.core .nm{font-size:16px}.core .el{font:700 24px var(--serif)}.core .do{font-size:13px}
 .ring .big1{font:700 55px var(--serif);letter-spacing:-.04em}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .tray{display:flex;gap:8px;overflow-x:auto;margin:0 calc(var(--m)*-1);padding:5px var(--m) 8px;scrollbar-width:none}
@@ -83,11 +83,11 @@ nav button[aria-current=true]:before{content:"";position:absolute;top:-1px;left:
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
 .spc{border-radius:5%;isolation:isolate;aspect-ratio:1;position:relative;overflow:hidden;display:grid;place-items:center;align-content:center;gap:8px;font-size:13px;color:#111;width:100%}
 .gold{background:linear-gradient(135deg,#8f6b2a 0%,#d9b866 22%,#fff3c9 42%,#caa048 58%,#9a7430 78%,#e3c67c 100%)}.silver{background:linear-gradient(135deg,#7d858c 0%,#cfd5da 22%,#ffffff 42%,#b3bac0 58%,#858d94 78%,#dde1e5 100%)}.rose{background:linear-gradient(135deg,#9a5f4e 0%,#dca28f 22%,#ffe6dc 42%,#cd8d79 58%,#a2674f 78%,#ebb9a8 100%)}
+.spc img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:cover;border-radius:3%}label.spc img{height:calc(100% - 42px)}
 .spc::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-100%);animation:glint 7s ease-in-out infinite}.spc:nth-child(2)::after{animation-delay:.25s}.spc:nth-child(3)::after{animation-delay:.5s}
 .spc img,.spc span{z-index:1}
 @keyframes glint{0%{transform:translateX(-100%)}28%,100%{transform:translateX(100%)}}
-.spc img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:cover;border-radius:3%}
-.spc span{position:relative}.spc.has.up1 img{height:calc(100% - 38px)}.spc.has span{position:absolute;bottom:5px}
+.spc span{position:relative}.spc.has span{position:absolute;bottom:5px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-bottom:1px solid var(--line);margin:21px 0 34px}
 .seg button{min-height:46px;color:var(--soft)}.seg button[aria-pressed=true]{color:var(--ink);box-shadow:0 1px 0 var(--em),inset 0 -1px 0 var(--em)}
 canvas,.pic{display:block;width:100%;height:auto}
@@ -102,8 +102,6 @@ canvas,.pic{display:block;width:100%;height:auto}
 label.f{display:block;margin:21px 0 8px;font-size:13px;color:var(--soft)}
 input[type=text],textarea,select{width:100%;min-height:55px;border:1px solid var(--mid);border-radius:0;padding:8px 13px;background:var(--paper);font-size:16px}
 textarea{resize:none;display:block}
-.sw{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.sw button{width:100%;aspect-ratio:1;border-radius:0}
-.sw button[aria-pressed=true]{outline:1.5px solid var(--em);outline-offset:3px}
 .tog{display:flex;width:100%;align-items:center;gap:13px;min-height:55px;text-align:left}
 .tog>span:first-of-type{flex:1}.tog u{width:46px;height:26px;border-radius:13px;background:var(--mid);position:relative;flex:none;transition:.15s}
 .tog u:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--paper);transition:.15s}
@@ -113,6 +111,12 @@ textarea{resize:none;display:block}
 #toast{pointer-events:none}#toast[hidden]{display:none}#toast button{pointer-events:auto;text-decoration:underline;text-underline-offset:4px;color:var(--paper);min-height:40px;padding:0 12px}
 .timer{display:flex;align-items:center;gap:21px;width:100%;min-height:55px;border-bottom:1px solid var(--line);text-align:left}
 .timer>.w{width:44px;flex:none}
+#sv{position:relative;width:100%;aspect-ratio:1.618034;touch-action:none;cursor:crosshair}#sv i{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #111,inset 0 0 0 1px #111;pointer-events:none}
+#hue{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:13px 0 0;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red) center/100% 21px no-repeat;cursor:pointer}
+#hue::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:34px;background:#fff;border:2px solid #111;border-radius:0}#hue::-moz-range-thumb{width:9px;height:30px;background:#fff;border:2px solid #111;border-radius:0}
+.try{width:89px;height:89px;flex:none;display:grid;place-items:center;border:1px solid var(--line)}.try b{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:400;font-size:13px;overflow:hidden;white-space:nowrap}
+.pal{border-top:1px solid var(--line);padding:21px 0 34px;margin-top:21px}.pal+.pal{margin-top:0}.two{display:grid;grid-template-columns:1fr 1fr;margin-top:21px;border:1px solid var(--line)}.two svg{width:100%}
+.timer .q{width:34px;height:34px;flex:none}.timer .q.white{outline:1px solid var(--ink);outline-offset:-1px}
 #full{position:absolute;inset:0;z-index:6;background:var(--paper);padding:calc(34px + env(safe-area-inset-top)) var(--m) calc(34px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
 .post{padding:34px 0;border-bottom:1px solid var(--line)}.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;font:400 16px/1 var(--serif);color:#fff}
 .post .pic{margin-top:12px}
@@ -141,7 +145,10 @@ const monthDays=m=>{const[a,b]=m.split('-').map(Number);return range(m+'-01',new
 const span7=k=>{const e=add(k,6);return label(k)+' 到 '+(e.slice(0,7)==k.slice(0,7)?D(e).getDate()+'日':label(e))};
 const tick=()=>{const d=new Date;TODAY=K(d);NOW=d.getHours()*60+d.getMinutes()},label=k=>`${D(k).getMonth()+1}月${D(k).getDate()}日`,monName=m=>CN[+m.slice(5)-1]+'月';
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const SW=['#d8322a','#ec7a2d','#f2b705','#f6dc6b','#a9b84a','#2f7d5b','#5fa8a0','#8bb8d4','#1f4e9e','#16305f','#5b4a8a','#a65a8f','#e59aa6','#8a6648'];
+/* 預設色系：前兩組每一色對白底和黑底的對比都約 3:1 以上 */
+const PIDS='work eat sport event friend family read show misc'.split(' '),PALS=[['pop','普普','高彩度、平塗，九個顏色繞色環一圈','#1a5fc8 #fce414 #e41937 #1f9d4d #f0569a #42b7ea #6b3fa3 #f5831f #b4d433'],['enamel','琺瑯','每一色在黑底和白底都一樣鮮明','#1f5dc2 #df772a #d23433 #2c9064 #d14184 #2d9dc1 #7c4fbb #875441 #bf79c3'],['mineral','礦石','同樣黑白都清楚，彩度降低，比較沉穩','#3c6598 #c08252 #a54741 #4d8568 #b96483 #639aad #735b96 #72594b #b586b3'],['primary','三原色','紅黃藍為主，對比最強，黃色在白底較淡','#1745c2 #f4ce23 #df2321 #158561 #f4741e #61b7de #593888 #855641 #ed9cb5'],['classic','原本的顏色','改版前的預設','#1f4e9e #f2b705 #d8322a #5fa8a0 #ec7a2d #8bb8d4 #5b4a8a #8a6648 #e59aa6']];
+const palOf=k=>Object.fromEntries(PIDS.map((a,i)=>[a,PALS.find(q=>q[0]==k)[3].split(' ')[i]]));
+
 const SPN={gold:['金色方塊','這個月最開心的瞬間'],silver:['銀色方塊','和好友一起完成'],rose:['玫瑰金方塊','和家人伴侶最重要的時刻']};
 const rr=(x,X,Y,s,r)=>x.roundRect?x.roundRect(X,Y,s,s,r):x.rect(X,Y,s,s);
 const SPC={gold:'#c2a057',silver:'#aab2b9',rose:'#c48f7f'};
@@ -149,7 +156,7 @@ const SPG={gold:'#8f6b2a #d9b866 #fff3c9 #caa048 #9a7430 #e3c67c',silver:'#7d858
 tick();
 /* ---------- 起始資料 ---------- */
 function auto(k,h,s){const w=D(k).getDay();const inR=(a,b)=>a<b?h>=a&&h<b:h>=a||h<b;if(inR(s.sf,s.st))return'sleep';if(s.wd.includes(w)&&h>=s.wf&&h<s.wt&&h!==12)return'work';return null}
- function seed(){return{v:1,first:TODAY,gen:add(TODAY,-1),timer:null,hello:'',acts:[['sleep','睡眠','#ffffff'],['work','工作','#1f4e9e'],['event','行程','#5fa8a0'],['eat','吃飯','#f2b705'],['sport','運動','#d8322a'],['friend','朋友','#ec7a2d'],['family','家人','#8bb8d4'],['read','閱讀','#5b4a8a'],['show','追劇','#8a6648'],['misc','小事','#e59aa6']].map(([id,n,c])=>({id,n,c})),
+ function seed(){return{v:1,pop:1,pal:'pop',first:TODAY,gen:add(TODAY,-1),timer:null,hello:'',acts:[['sleep','睡眠','#ffffff'],['work','工作','#1a5fc8'],['event','行程','#1f9d4d'],['eat','吃飯','#fce414'],['sport','運動','#e41937'],['friend','朋友','#f0569a'],['family','家人','#42b7ea'],['read','閱讀','#6b3fa3'],['show','追劇','#f5831f'],['misc','小事','#b4d433']].map(([id,n,c])=>({id,n,c})),
  days:{},del:{},map:{},sync:null,cals:{},set:{sc:'white',sf:0,st:7,wf:9,wt:18,wd:[1,2,3,4,5],auto:true},sp:{},board:Array(256).fill(null),works:[]}}
 const draw=f=>Array.from({length:16},(_,y)=>Array.from({length:16},(_,x)=>f(x,y)).join(''));
 const T={gem:draw((x,y)=>{const a=Math.abs(x-7.5)*1.25,b=Math.abs(y-7.5),d=Math.max(a,b,(a+b)*.62);return d>7?'.':d>5.7?'A':d>4.4?'B':d>3.1?'C':'B'}),
@@ -157,6 +164,9 @@ mount:draw((x,y)=>y>13||y<2||x<1||x>14?'.':y>=8+Math.abs(x-10)*.8?'A':y>=6+Math.
 rhomb:draw((x,y)=>{const d=Math.abs(x-7.5)+Math.abs(y-7.5);return d>8?'.':'BCA'[(d/1.5|0)%3]})};
 function tpl(n,m){return T[n].flatMap(r=>[...r.padEnd(16,'.')].map(c=>c=='.'?null:m[c]))}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}if(!S||S.v!==1)S=seed();
+/* 換預設色系時，只換使用者沒改過的顏色 */
+function repal(){if(S.pop)return;const n=palOf('pop');S.acts.forEach(a=>{if(n[a.id]&&PALS.some(q=>palOf(q[0])[a.id]==a.c))a.c=n[a.id]});S.pal='pop';S.pop=1}
+repal();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}};
 const ui={tab:'today',day:TODAY,brush:null,rev:'day',rk:add(TODAY,-1),sheet:null,f:{},undo:[],tool:'put',bead:'sport',bundo:[],guide:null,story:-1};
 /* ---------- 小工具 ---------- */
@@ -164,7 +174,16 @@ const act=id=>S.acts.find(a=>a.id==id),col=id=>SPC[id]||(id=='sleep'?(S.set.sc==
 let DK=false;
 const mq=matchMedia('(prefers-color-scheme: dark)');
 function look(){const t=S.set.theme||'light';DK=t=='dark'||t=='auto'&&mq.matches;document.documentElement.dataset.look=DK?'dark':'light';$('meta[name=theme-color]').content=DK?'#111111':'#ffffff';try{localStorage.setItem('emerald-look',DK?'dark':'light')}catch{}}
-const lum=c=>{const n=parseInt(c.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000},inkOn=c=>lum(c)<140?'#fff':'#111',white=c=>(DK?lum(c)<30:lum(c)>244)?' white':'';
+const lum=c=>{const n=parseInt(c.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000},rgbOf=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),lin=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4,
+Yc=c=>{const[r,g,b]=rgbOf(c).map(lin);return .2126*r+.7152*g+.0722*b},ratio=(a,b)=>{const x=Yc(a),y=Yc(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)},
+/* 字色：白字夠清楚（4.5:1）就用白字，不然用黑字，任何顏色都至少 4.5:1 */
+inkOn=c=>ratio(c,'#ffffff')>=4.5?'#fff':'#000',
+/* 和底色太接近的顏色要加外框 */
+edge=(c,dk)=>ratio(c,dk?'#111111':'#ffffff')<1.5,white=c=>edge(c,DK)?' white':'',
+oklab=c=>{const[r,g,b]=rgbOf(c).map(lin),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),n=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);return[.2104542553*l+.793617785*m-.0040720468*n,1.9779984951*l-2.428592205*m+.4505937099*n,.0259040371*l+.7827717662*m-.808675766*n]},
+far=(a,b)=>{const x=oklab(a),y=oklab(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])},
+hsv2=(h,s,v)=>'#'+[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,'0')}).join(''),
+toHsv=c=>{const[r,g,b]=rgbOf(c),v=Math.max(r,g,b),d=v-Math.min(r,g,b);return[d?(v==r?((g-b)/d+6)%6:v==g?(b-r)/d+2:(r-g)/d+4)*60:0,v?d/v:0,v]};
 const fut=(k,h)=>k>TODAY||k==TODAY&&h>Math.floor((NOW-1)/60),clock=m=>`${Math.floor(m/60)%24}:${String(m%60).padStart(2,'0')}`;
 const day=k=>S.days[k]||(S.days[k]=Array(24).fill(null));
 const done=ks=>ks.flatMap(k=>day(k).map((c,h)=>c&&!fut(k,h)?c.a:null)),tally=l=>{const m={};l.forEach(a=>a&&(m[a]=(m[a]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
@@ -202,7 +221,7 @@ const src=s=>s||'';
 function img(s){if(!s)return null;if(!imgs[s]){const i=imgs[s]=new Image;i.onload=()=>paintPics();i.src=src(s)}return imgs[s].complete&&imgs[s].naturalWidth?imgs[s]:null}
 const FONT='"EMERALD Sans","Cactus Classical Serif","Songti TC","PMingLiU",serif',SERIF='"EMERALD Sans","Cactus Classical Serif","Songti TC",serif';
 const LIGHT={e:'#ebebeb',ink:'#111',soft:'#4d4d4d',thin:'#a0a0a0'},DARK={e:'#2e2e2e',ink:'#f2f2f2',soft:'#bdbdbd',thin:'#7d7d7d'};let CP=LIGHT;
-function block(x,c,a,b,s){x.fillStyle=c||CP.e;x.fillRect(a,b,s,s);if(c&&(CP==DARK?lum(c)<30:lum(c)>244)){const w=Math.max(2,s*.035);x.strokeStyle=s<45?CP.thin:CP.ink;x.lineWidth=w;x.strokeRect(a+w/2,b+w/2,s-w,s-w)}}
+function block(x,c,a,b,s){x.fillStyle=c||CP.e;x.fillRect(a,b,s,s);if(c&&edge(c,CP==DARK)){const w=Math.max(2,s*.035);x.strokeStyle=s<45?CP.thin:CP.ink;x.lineWidth=w;x.strokeRect(a+w/2,b+w/2,s-w,s-w)}}
 /* kind: day/week/month；o.bare 只畫方塊；o.time 依時間排；o.names 可公開名稱 */
 function picture(kind,key,o={}){CP=o.bare&&DK?DARK:LIGHT;
  const ks=o.cells?[]:kind=='day'?[key]:kind=='week'?range(key,7):monthDays(key);
@@ -223,8 +242,8 @@ function picture(kind,key,o={}){CP=o.bare&&DK?DARK:LIGHT;
  return c}
 function beads(c,cells,o={}){const n=16,W=o.w||720,s=W/n;c.width=c.height=W;const x=c.getContext('2d');if(o.bg){x.fillStyle=o.bg;x.fillRect(0,0,W,W)}
  for(let i=0;i<256;i++){const X=(i%n+.5)*s,Y=((i/n|0)+.5)*s,a=cells[i];if(!a){if(o.pegs){const g=o.guide?.[i];x.fillStyle=g?({A:'#8a8a8a',B:'#c4c4c4',C:'#e0e0e0'})[g]:DK?'#4a4a4a':'#d0d0d0';x.beginPath();x.arc(X,Y,s*(g?.27:.1),0,7);x.fill()}continue}
-  const q=col(a),wh=lum(q)>244;if(o.iron){x.fillStyle=q;x.beginPath();x.roundRect(X-s*.52,Y-s*.52,s*1.04,s*1.04,0);x.fill();if(wh||DK&&!o.bg&&lum(q)<30){x.strokeStyle=wh?'rgba(0,0,0,.12)':'#555';x.lineWidth=1.5;x.strokeRect(X-s/2,Y-s/2,s,s)}}
-  else{x.lineWidth=s*.29;x.strokeStyle=q;x.beginPath();x.arc(X,Y,s*.31,0,7);x.stroke();x.lineWidth=s*.045;x.strokeStyle=wh||DK&&lum(q)<30?'#777':'rgba(0,0,0,.2)';x.beginPath();x.arc(X,Y,s*.46,0,7);x.stroke();x.beginPath();x.arc(X,Y,s*.17,0,7);x.stroke()}}return c}
+  const q=col(a),wh=edge(q,0);if(o.iron){x.fillStyle=q;x.beginPath();x.roundRect(X-s*.52,Y-s*.52,s*1.04,s*1.04,0);x.fill();if(wh||DK&&!o.bg&&edge(q,1)){x.strokeStyle=wh?'rgba(0,0,0,.12)':'#555';x.lineWidth=1.5;x.strokeRect(X-s/2,Y-s/2,s,s)}}
+  else{x.lineWidth=s*.29;x.strokeStyle=q;x.beginPath();x.arc(X,Y,s*.31,0,7);x.stroke();x.lineWidth=s*.045;x.strokeStyle=wh||DK&&edge(q,1)?'#777':'rgba(0,0,0,.2)';x.beginPath();x.arc(X,Y,s*.46,0,7);x.stroke();x.beginPath();x.arc(X,Y,s*.17,0,7);x.stroke()}}return c}
 function paintPics(){document.querySelectorAll('[data-pic]').forEach(e=>{const[k,key]=e.dataset.pic.split('|');const c=k=='share'?picture(ui.sheet.kind,ui.sheet.key,ui.sheet.o):picture(k,key,{bare:true,time:true,nosp:!e.closest('.story')});if(e.tagName=='IMG')e.src=c.toDataURL('image/png');else{e.width=c.width;e.height=c.height;e.getContext('2d').drawImage(c,0,0)}});
  document.querySelectorAll('[data-work]').forEach(e=>{const w=S.works.find(w=>w.id==e.dataset.work);w&&beads(e,w.cells,{iron:w.iron,w:480})});
  const b=$('#board');if(b)beads(b,S.board,{pegs:true,w:720,guide:ui.guide?T[ui.guide].flatMap(r=>[...r.padEnd(16,'.')].map(c=>c=='.'?null:c)):null})}
@@ -237,7 +256,7 @@ const pt=(r,t)=>{const a=t/12*Math.PI-Math.PI/2;return(180+r*Math.cos(a)).toFixe
 const wedge=(h,g=.035)=>`M${pt(178,h+g)}A178 178 0 0 1 ${pt(178,h+1-g)}L${pt(110,h+1-g*1.618)}A110 110 0 0 0 ${pt(110,h+g*1.618)}Z`;
 const slots=()=>{const d=new Date(S.timer.t0);d.setMinutes(0,0,0);return Array.from({length:blocks()},(_,i)=>{const e=new Date(+d+i*36e5);return[K(e),e.getHours()]})};
 const cur=k=>{if(!S.timer)return day(k);const l=slots().filter(a=>a[0]==k).map(a=>a[1]);return l.length?day(k).map((c,h)=>l.includes(h)?{a:S.timer.a,s:'me'}:c):day(k)};
-function cellAttrs(k,h){const c=cur(k)[h],f=fut(k,h),q=c&&col(c.a),w=c&&white(q);return{fill:c?(f&&(DK||!w)?q+'38':q):'var(--empty)',stroke:c&&(w||f)?(f?(w||lum(q)>244?'var(--mid)':q):'var(--ink)'):'none',al:`${h} 點，${c?esc(c.n||nm(c.a))+(f?'，已預排':''):'空的'}`}}
+function cellAttrs(k,h){const c=cur(k)[h],f=fut(k,h),q=c&&col(c.a),w=c&&white(q);return{fill:c?(f&&(DK||!w)?q+'38':q):'var(--empty)',stroke:c&&(w||f)?(f?(w||edge(q,0)?'var(--mid)':q):'var(--ink)'):'none',al:`${h} 點，${c?esc(c.n||nm(c.a))+(f?'，已預排':''):'空的'}`}}
 function ringText(k){const d=cur(k),same=(a,b)=>d[a]&&d[b]&&d[a].a==d[b].a&&d[a].n==d[b].n&&fut(k,a)==fut(k,b);let t='';for(let h=0;h<24;h++){const c=d[h];if(!c)continue;if(h&&same(h,h-1))continue;let n=1;while(h+n<24&&same(h,h+n))n++;const[x,y]=pt(144,h+(n%2?n/2:n/2-.5)).split(' '),m=c.n||nm(c.a);t+=`<text x="${x}" y="${y}" style="fill:${fut(k,h)?'var(--ink)':inkOn(col(c.a))}${m.length==3?';font-size:14px':''}">${esc(m.length>3?m.slice(0,2):m)}</text>`}
  return t+Array.from({length:24},(_,h)=>`<path d="M${pt(104,h)}L${pt(h%6?100:96,h)}" stroke="var(--ink)" stroke-width="${h%6?.75:1.5}"/>`).join('')+[0,6,12,18].map(h=>{if(k==TODAY&&Math.abs(NOW/60-h)<.7)return'';const[x,y]=pt(84,h).split(' ');return`<text class="t" x="${x}" y="${y}">${h}</text>`}).join('')}
 /* 圓環中間：底色就是正在累積的活動，裡面只有計時器和活動名稱 */
@@ -266,7 +285,7 @@ today(){const k=ui.day,l=done([k]).filter(Boolean).length,plan=day(k).filter(Boo
  <div class="low">${ui.brush?`<div><p class="muted" style="margin-bottom:13px">${ui.brush=='erase'?'點一下或滑過格子來擦掉':`點一下或滑過格子，塗上${esc(nm(ui.brush))}`}</p><div class="tray" id="tray">${S.acts.map(a=>chip(a.id,'brush',ui.brush==a.id)).join('')}<button class="chip plain" data-a="open:newact">${I(ic.plus,18)}新增</button><button class="chip plain" data-a="brush:erase" aria-pressed="${ui.brush=='erase'}">橡皮擦</button></div></div><button class="btn w" data-a="brush:">完成</button>`
  :`<div class="pair"><button data-a="${k<TODAY?`rev:day|${k}`:`plan:${x?.h??(k==TODAY?Math.min(23,Math.floor(NOW/60)+1):9)}`}"><span class="muted">${k<TODAY?'這天最多':'接下來'}</span><span class="nx">${x?esc(x.n):k<TODAY?'沒有紀錄':'還沒有安排'}</span><span class="muted">${x?x.t:'點一下預排'}</span></button><button data-a="${k>TODAY?'open:cal':`rev:day|${k}`}" aria-label="${k>TODAY?`已預排 ${plan} 塊`:`已收集 ${l} 塊，看回顧`}">${dial(k>TODAY?plan:l,k>TODAY?'已預排':'已收集')}</button></div><div class="acts"><button class="btn" data-a="${k!=TODAY?`day:${TODAY}`:S.timer?'stop':'open:timer'}">${k!=TODAY?'回到今天':S.timer?'完成計時':'開始計時'}</button><button class="btn alt" data-a="brush:${ui.last||'sport'}">塗色</button></div>`}</div></div>
  <section class="sec" style="margin-top:0"><h2>回顧</h2>${nightLine(TODAY)?`<div class="timer"><span class="w">昨晚</span><span style="flex:1">${nightLine(TODAY)}</span></div>`:''}${[['昨天',`day|${add(TODAY,-1)}`,prop([add(TODAY,-1)])],['本週',`week|${monday(TODAY)}`,prop(range(monday(TODAY),7))]].map(([a,b,c])=>`<button class="timer" data-a="rev:${b}"><span class="w">${a}</span><span style="flex:1">${c}</span>${I(ic.next,18)}</button>`).join('')}</section>
- <section class="sec"><h2 lang="en" style="letter-spacing:-.02em">Special Memories for ${EN[+TODAY.slice(5,7)-1]}</h2><div class="three">${['gold','silver','rose'].map(q=>spTile(TODAY.slice(0,7),q)).join('')}</div></section>`},
+ <section class="sec"><h2 lang="en" style="letter-spacing:-.02em">Special Memories for ${EN[+k.slice(5,7)-1]}</h2><div class="three">${['gold','silver','rose'].map(q=>spTile(k.slice(0,7),q)).join('')}</div></section>`},
 review(){const r=ui.rev,k=ui.rk,ks=r=='day'?[k]:r=='week'?range(k,7):monthDays(k),n=done(ks).filter(Boolean).length,t=tally(done(ks).filter(a=>a!='sleep'))[0],step=x=>r=='day'?add(k,x):r=='week'?add(k,7*x):K(new Date(+k.slice(0,4),+k.slice(5)-1+x,1)).slice(0,7),fd=firstDay()<TODAY?firstDay():add(TODAY,-1),min=r=='month'?fd.slice(0,7):r=='week'?monday(fd):fd,mx=r=='month'?TODAY.slice(0,7):r=='week'?monday(TODAY):TODAY,run=ks.at(-1)>=TODAY;return`
  <h1>回顧</h1><div class="seg">${[['day','每日'],['week','每週'],['month','每月']].map(([a,b])=>`<button data-a="rev:${a}" aria-pressed="${a==r}">${b}</button>`).join('')}</div>
  <div class="row sp"><button class="icon" data-a="rk:${step(-1)}" ${k<=min?'disabled':''} aria-label="上一個">${I(ic.prev)}</button><h2 style="text-align:center">${r=='day'?label(k):r=='week'?span7(k):monName(k)}</h2><button class="icon" data-a="rk:${step(1)}" ${k>=mx?'disabled':''} aria-label="下一個">${I(ic.next)}</button></div>
@@ -299,16 +318,22 @@ plan(){const f=ui.f;return`${top(f.edit?`${label(f.d)} ${f.from}:00`:'預排行�
  <label class="f" for="pn">名稱（可以不填）</label><input type="text" id="pn" data-f="n" maxlength="12" value="${esc(f.n)}" placeholder="例如：和小安打球">
  <label class="f">顏色</label><div class="chips">${S.acts.map(a=>chip(a.id,'pick',f.a==a.id)).join('')}<button class="chip plain" data-a="open:newact">${I(ic.plus,18)}新增</button></div>
  <div class="row" style="margin-top:20px">${f.edit&&day(f.d)[f.from]?'<button class="btn alt" data-a="wipe">清掉</button>':''}<button class="btn" style="flex:1" data-a="saveplan" ${f.a?'':'disabled'}>放進行事曆</button></div>`},
-newact(){const f=ui.f;return`${top('新增顏色')}<label class="f" for="an">這個顏色代表什麼？</label><input type="text" id="an" data-f="an" maxlength="8" value="${esc(f.an)}" placeholder="例如：遛狗"><label class="f">挑一個顏色</label><div class="sw">${SW.map(c=>`<button data-a="sw:${c}" aria-label="顏色 ${c}" aria-pressed="${f.c==c}" style="background:${c}"></button>`).join('')}</div><label class="f" for="cc">或自己調色</label><input type="color" id="cc" data-f="c" value="${f.c||SW[5]}" style="width:100%;height:48px;border:1px solid var(--line);border-radius:0;background:var(--paper);padding:5px"><button class="btn w" style="margin-top:21px" data-a="saveact">加進調色盤</button>`},
+newact(){const f=ui.f;return`${top(f.aid?'修改顏色':'新增顏色')}<label class="f" for="an">這個顏色代表什麼？</label><input type="text" id="an" data-f="an" maxlength="8" value="${esc(f.an)}" placeholder="例如：遛狗"><label class="f">調一個顏色</label>
+ <div id="sv" tabindex="0" role="slider" aria-label="濃淡和明暗，用方向鍵調整" aria-valuemin="0" aria-valuemax="100"><i></i></div><input type="range" id="hue" min="0" max="359" aria-label="色相">
+ <div class="row" style="margin-top:21px"><span class="try" style="background:#fff"><b></b></span><span class="try" style="background:#111"><b></b></span><div style="flex:1"><label class="f" for="hex" style="margin-top:0">色碼</label><input type="text" id="hex" maxlength="7" autocapitalize="off" autocomplete="off" spellcheck="false"></div></div>
+ <p class="muted" id="near" role="status" style="min-height:42px;margin-top:13px"></p><button class="btn w" style="margin-top:8px" data-a="saveact">${f.aid?'存好':'加進我的顏色'}</button>`},
+pals(){const H=[...'sssssss'].map(()=>'sleep').concat('eat,read,work,work,work,eat,work,work,event,misc,sport,eat,family,friend,show,show,'.split(',')),ring=(c,dk)=>`<svg viewBox="-20 -20 400 400" style="background:${dk?'#111':'#fff'}" aria-hidden="true">${H.map((a,h)=>`<path d="${wedge(h)}" fill="${!a?dk?'#2e2e2e':'#ebebeb':a=='sleep'?'#fff':c[a]}" ${a&&edge(a=='sleep'?'#ffffff':c[a],dk)?`stroke="${dk?'#f2f2f2':'#111'}"`:''}/>`).join('')}<circle cx="180" cy="180" r="68" fill="${c.sport}"/><text x="180" y="180" text-anchor="middle" dominant-baseline="central" style="font-size:26px;fill:${inkOn(c.sport)}">運動</text></svg>`;
+ return`${top('顏色')}<p>先選一套預設色系，再把想改的顏色調成你喜歡的樣子。</p>${PALS.map(([k,n,t])=>`<section class="pal"><div class="row sp"><div><h2>${n}</h2><p class="muted">${t}</p></div><button class="btn${S.pal==k?'':' alt'}" style="flex:none;min-width:89px" data-a="pal:${k}" ${S.pal==k?'disabled':''}>${S.pal==k?'使用中':'使用'}</button></div><div class="two">${ring(palOf(k),0)}${ring(palOf(k),1)}</div></section>`).join('')}
+ <h2 style="margin:34px 0 13px">我的顏色</h2>${S.acts.filter(a=>a.id!='sleep').map(a=>`<button class="timer" data-a="edact:${a.id}" aria-label="調整${esc(a.n)}的顏色"><span class="q${white(a.c)}" style="background:${a.c}"></span><span style="flex:1">${esc(a.n)}</span>${I(ic.next,18)}</button>`).join('')}<button class="btn alt w" style="margin-top:21px" data-a="open:newact">新增顏色</button>`},
 timer(){return`${top('現在要做什麼？')}<div class="chips">${S.acts.filter(a=>a.id!='sleep').map(a=>chip(a.id,'start')).join('')}<button class="chip plain" data-a="open:newact">${I(ic.plus,18)}新增</button></div><p class="note" style="margin-top:16px">不到一小時也會算一塊，就算只是去領個包裹。</p><p class="muted" style="margin-top:10px">可以先關掉 APP，回來時會接著算。</p>`},
-settings(){const s=S.set;return`${top('設定')}<h2>外觀</h2><div class="seg" style="margin:13px 0 21px">${[['light','正常'],['dark','暗黑'],['auto','跟隨系統']].map(([a,b])=>`<button data-a="theme:${a}" aria-pressed="${(s.theme||'light')==a}">${b}</button>`).join('')}</div><h2 style="margin:34px 0 13px">Google 行事曆與睡眠</h2>${gset()}
+settings(){const s=S.set;return`${top('設定')}<h2>外觀</h2><div class="seg" style="margin:13px 0 21px">${[['light','正常'],['dark','暗黑'],['auto','跟隨系統']].map(([a,b])=>`<button data-a="theme:${a}" aria-pressed="${(s.theme||'light')==a}">${b}</button>`).join('')}</div><h2 style="margin:34px 0 13px">顏色</h2><button class="timer" data-a="open:pals"><span style="flex:1">預設色系和調色盤</span>${I(ic.next,18)}</button><h2 style="margin:34px 0 13px">Google 行事曆與睡眠</h2>${gset()}
  <h2 style="margin:34px 0 13px">自動填色</h2>${tog('自動填工作和睡眠','auto',s.auto,'從今天開始套用，手動塗的不會被蓋掉')}
  ${s.auto?`<div class="row"><div style="flex:1"><label class="f" for="wf">上班</label><select id="wf" data-s="wf">${opt(5,14,s.wf)}</select></div><div style="flex:1"><label class="f" for="wt">下班</label><select id="wt" data-s="wt">${opt(15,23,s.wt)}</select></div></div><label class="f">工作日</label><div class="row" style="gap:4px">${[1,2,3,4,5,6,0].map(d=>`<button class="chip plain" style="flex:1;padding:0;justify-content:center" data-a="wd:${d}" aria-pressed="${s.wd.includes(d)}">${WD[d]}</button>`).join('')}</div>
  <div class="row"><div style="flex:1"><label class="f" for="sf">睡覺</label><select id="sf" data-s="sf">${opt(0,2,s.sf)}${opt(21,23,s.sf)}</select></div><div style="flex:1"><label class="f" for="st">起床</label><select id="st" data-s="st">${opt(4,12,s.st)}</select></div></div>`:''}
  <label class="f">睡眠顏色</label><div class="seg" style="margin:0"><button data-a="sc:white" aria-pressed="${s.sc=='white'}">白色</button><button data-a="sc:black" aria-pressed="${s.sc=='black'}">黑色</button></div>
  <h2 style="margin:34px 0 13px">隱私與備份</h2><p>方塊、照片、行程和睡眠都只存在這支手機。按下分享時，才會產生一張圖片讓你傳出去。</p><div class="row" style="margin-top:12px"><button class="btn alt" style="flex:1" data-a="backup">備份成檔案</button><label class="btn alt" style="flex:1;text-align:center;cursor:pointer;position:relative">從備份還原<input type="file" id="rs" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;width:100%"></label></div><button class="btn alt w" style="margin-top:12px" data-a="reset">${ui.sure?'再按一次，清除所有紀錄':'清除所有紀錄'}</button>`},
 special(){const{m,q}=ui.sheet,v=SP(m)[q],f=ui.f;return`${top(SPN[q][0])}<p class="muted" style="margin-bottom:12px">${monName(m)}唯一的一塊，留給${SPN[q][1]}。</p>
- <label class="spc ${q}${f.img?' has up1':''}" style="width:61.8%;margin:0 auto;cursor:pointer;font-size:16px">${f.img?`<img alt="你放的照片" src="${esc(src(f.img))}">`:''}<span>${f.img?'換一張照片':'點這裡放照片'}</span><input type="file" id="ph" accept="image/*" style="position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer" aria-label="上傳照片"></label>
+ <label class="spc ${q}${f.img?' has':''}" style="width:61.8%;margin:0 auto;cursor:pointer;font-size:16px">${f.img?`<img alt="你放的照片" src="${esc(src(f.img))}">`:''}<span>${f.img?'換一張照片':'點這裡放照片'}</span><input type="file" id="ph" accept="image/*" style="position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer" aria-label="上傳照片"></label>
  <label class="f" for="stx">寫幾句話</label><textarea id="stx" data-f="txt" rows="3" maxlength="120" placeholder="發生了什麼事？">${esc(f.txt)}</textarea>
  ${q=='silver'?`<label class="f" for="sfr">和誰一起？</label><input type="text" id="sfr" data-f="fr" maxlength="12" value="${esc(f.fr)}" placeholder="好友的名字">`:''}
  <button class="btn w" style="margin-top:21px" data-a="spsave">存好</button><p style="margin-top:12px;display:flex;justify-content:center">${lock('只有自己看得到')}</p>`},
@@ -324,13 +349,13 @@ name(){return`${top('作品完成')}<canvas data-work="${ui.sheet.id}" style="ba
 function story(){const k=ui.rk,ks=monthDays(k),l=done(ks).filter(Boolean),t=tally(l.filter(a=>a!='sleep')).slice(0,3),n=ui.story,s=SP(k);return`<div id="full" class="story" data-a="story:${n+1}"><div class="row"><div class="dots" style="flex:1">${[0,1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div><button class="icon" data-a="story:-1" aria-label="關閉">${I(ic.x)}</button></div><div class="c">${[
  `${face(120)}<h2>${monName(k)}，你收集了</h2><p class="num">${l.length}</p><h2>個方塊</h2>`,
  `<h2>這個月最常見的顏色</h2><div class="row" style="align-items:flex-end;gap:14px">${t.map(([a,c],i)=>`<div><div class="b" style="width:90px;height:${Math.max(60,220*c/t[0][1])}px;background:${col(a)};margin-bottom:12px"></div>${esc(nm(a))}<br>${c} 塊</div>`).join('')}</div>`,
- `<h2>最特別的三塊</h2>${['gold','silver','rose'].map(q=>`<div class="row" style="width:100%;text-align:left"><span class="spc ${q} ${s[q].img?'has':''}" style="width:104px;aspect-ratio:1;flex:none">${s[q].img?`<img alt="" src="${esc(src(s[q].img))}">`:''}</span><p>${esc(s[q].txt||'這塊還空著，等你放進來。')}</p></div>`).join('')}`,
+ `<h2>最特別的三塊</h2>${['gold','silver','rose'].map(q=>`<div class="row" style="width:100%;text-align:left"><span class="spc ${q} ${s[q].img?'has':''}" style="width:104px;aspect-ratio:1;flex:none">${s[q].img?`<img alt="" src="${esc(src(s[q].img))}" style="height:calc(100% - 16px)">`:''}</span><p>${esc(s[q].txt||'這塊還空著，等你放進來。')}</p></div>`).join('')}`,
  `<h2>這就是你的${monName(k)}</h2><canvas data-pic="month|${k}" style="max-height:60vh;width:auto;max-width:78%;background:var(--paper);padding:12px"></canvas><button class="btn" data-a="share:month|${k}">分享</button>`][n]}</div><button style="min-height:48px" data-a="story:${n+1}">${n<3?'下一頁':'看完了'}</button></div>`}
 let last='';
 function render(keep){look();const v=$('#view'),y=v.scrollTop,tx=$('.tray',v)?.scrollLeft,sy=$('#sheet')?.scrollTop;v.innerHTML=V[ui.tab]();v.className=ui.tab;if(last==ui.tab)v.scrollTop=y;else v.scrollTop=0;last=ui.tab;if(tx&&$('.tray',v))$('.tray',v).scrollLeft=tx;
  $('#nav').innerHTML=[['today','今天'],['review','回顧'],['lib','回憶庫']].map(([a,b])=>`<button data-a="tab:${a}" aria-current="${ui.tab==a}">${''}${b}</button>`).join('');
  const o=$('#over'),same=o.dataset.k==ui.sheet?.k;o.innerHTML=ui.story>=0?story():ui.sheet?`<div id="shade"><div id="sheet" role="dialog" aria-modal="true" ${same?'style="animation:none"':''}>${X[ui.sheet.k]()}</div></div>`:'';o.dataset.k=ui.sheet?.k||'';if(same&&sy)$('#sheet').scrollTop=sy;
- document.querySelectorAll('[data-tpl]').forEach(e=>beads(e,tpl(e.dataset.tpl,{A:e.dataset.tpl=='mount'?'work':'golf',B:'family',C:'eat'}),{w:360}));paintPics();save()}
+ document.querySelectorAll('[data-tpl]').forEach(e=>beads(e,tpl(e.dataset.tpl,{A:e.dataset.tpl=='mount'?'work':'golf',B:'family',C:'eat'}),{w:360}));paintPics();tune('hex');if($('#hex'))$('#hex').value=ui.f.c;save()}
 const open=(k,x={})=>{ui.back=ui.sheet;ui.sheet={k,...x};render()};
 let ready=null;
 async function giveFile(blob,name,ok){const f=new File([blob],name,{type:blob.type});try{if(navigator.canShare?.({files:[f]})&&/iPhone|iPad|Android/.test(navigator.userAgent)){await navigator.share({files:[f]});return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast(ok)}catch(e){if(e.name!='AbortError')toast('沒有成功，再按一次試試')}}
@@ -340,18 +365,24 @@ async function sync(){if(busy)return;if(!G.valid())return G.login();busy=true;re
  try{if(!g.cal)n.eCal='沒有授權';else{const l=await G.calendars();S.cals=Object.fromEntries(l.map(c=>[c.id,{n:c.n,on:S.cals[c.id]?.on??c.on}]));n.ev=await G.events(l.filter(c=>S.cals[c.id].on),+D(from),+D(add(to,1)))}}catch(e){n.eCal=G.say(e,'行事曆')}
  try{if(!g.sleep)n.eSl='沒有授權';else n.sl=await G.sleep(+D(from))}catch(e){n.eSl=G.say(e,'睡眠')}
  busy=false;if(!G.info().ever){render();return}S.sync=n;reauto();render();toast(n.eCal||n.eSl?[n.eCal&&'行事曆：'+n.eCal,n.eSl&&'睡眠：'+n.eSl].filter(Boolean).join('　'):`更新好了：${n.ev.length} 個行程、${n.sl.length} 筆睡眠`)}
-/* 手機的鎖定畫面和主畫面（模擬 iPhone 小工具） */
+/* 新顏色先給一個和現有顏色離得最遠的 */
+const freeCol=()=>{let b,m=-1;for(let h=0;h<360;h+=10)for(const v of[.55,.8]){const c=hsv2(h,.7,v),d=Math.min(...S.acts.map(a=>far(a.c,c)),...Object.values(SPC).map(q=>far(q,c)));if(d>m){m=d;b=c}}return b};
+/* 調色盤：只更新畫面上的元件，拖曳時不重畫 */
+function tune(src){const e=$('#sv');if(!e)return;const[h,s,v]=ui.hsv,c=src=='hex'?ui.f.c:ui.f.c=hsv2(h,s,v),t=$('i',e);e.style.background=`linear-gradient(0deg,#000,transparent),linear-gradient(90deg,#fff,${hsv2(h,1,1)})`;t.style.left=s*100+'%';t.style.top=(1-v)*100+'%';t.style.background=c;e.setAttribute('aria-valuenow',Math.round(v*100));e.setAttribute('aria-valuetext',`濃度 ${Math.round(s*100)}，亮度 ${Math.round(v*100)}`);if(src!='hue')$('#hue').value=Math.round(h);if(src!='hex')$('#hex').value=c;
+ const n=(ui.f.an||'').trim()||'文字';document.querySelectorAll('.try').forEach((q,i)=>{const b=$('b',q);b.textContent=n.slice(0,4);b.style.cssText=`background:${c};color:${inkOn(c)};${edge(c,i)?`box-shadow:0 0 0 1px ${i?'#fff':'#111'}`:''}`});
+ const l=[...S.acts.filter(a=>a.id!=ui.f.aid&&a.id!='sleep').map(a=>[far(a.c,c),`「${a.n}」`]),[far(col('sleep'),c),'「睡眠」'],...Object.entries(SPC).map(([k,q])=>[far(q,c),SPN[k][0]])].sort((a,b)=>a[0]-b[0])[0];$('#near').textContent=l[0]<.065?`和${l[1]}很接近，圓環上可能不好分辨。`:edge(c,0)||edge(c,1)?'和底色接近的時候會自動加上外框。':'黑底和白底都看得到，字色會自動換成黑或白。'}
 const A={
-tab(t){ui.tab=t;ui.sheet=null;ui.story=-1;render()},day(d){ui.day=d;ui.sheet=null;ui.wk=null;ui.brush=null;render()},wk(d){ui.wk=d;render()},open(k){if(k=='newact')ui.f={...ui.f,an:'',c:SW[5]};ui.sure=false;open(k)},
-close(){const b=ui.sheet?.k=='newact'&&['plan','timer'].includes(ui.back?.k)?ui.back:null;ui.sheet=b;ui.back=null;render()},
+tab(t){ui.tab=t;ui.sheet=null;ui.story=-1;render()},day(d){ui.day=d;ui.sheet=null;ui.wk=null;ui.brush=null;render()},wk(d){ui.wk=d;render()},open(k){if(k=='newact'){ui.f={...ui.f,an:'',c:freeCol(),aid:null};ui.hsv=toHsv(ui.f.c)}ui.sure=false;open(k)},
+close(){const b=ui.sheet?.k=='newact'&&['plan','timer','pals'].includes(ui.back?.k)?ui.back:null;ui.sheet=b;ui.back=null;render()},
 brush(b){if(b&&b!='erase')ui.last=b;ui.brush=ui.brush==b?null:b||null;render();const c=$('#tray [aria-pressed=true]');if(c){const t=$('#tray');t.scrollLeft=c.offsetLeft-t.offsetLeft-(t.clientWidth-c.offsetWidth)/2}},
 plan(h){h=+h;const c=ui.f=(c=>({d:ui.day,from:h,to:h+1,a:c?.a||null,n:c?.n||'',edit:false}))(null);open('plan');void c},
 cell(h){const c=day(ui.day)[h];ui.f={d:ui.day,from:h,to:h+1,a:c?.a||null,n:c?.n||'',n0:c?.n,src:c?.s,edit:true};open('plan')},
 pick(a){ui.f.a=a;render()},
 saveplan(){const f=ui.f;f.from=+f.from;f.to=+f.to;if(f.to<=f.from)return toast('結束時間要比開始晚');snap();for(let h=f.from;h<f.to;h++)mine(f.d,h,{a:f.a,s:'me',...(f.n.trim()?{n:f.n.trim()}:{})});if(f.src=='cal'&&f.n0){S.map[f.n0]=f.a;reauto()}ui.day=f.d;ui.sheet=null;render();toast(`放好 ${f.to-f.from} 塊`,true)},
 wipe(){snap();mine(ui.f.d,ui.f.from,null);ui.sheet=null;render();toast('清掉了',true)},
-sw(c){ui.f.c=c;render()},
-saveact(){const n=(ui.f.an||'').trim();if(!n)return toast('先幫這個顏色取個名字');const id='u'+Date.now();S.acts.push({id,n,c:ui.f.c});const b=ui.back;if(b?.k=='plan'){ui.f.a=id;ui.sheet=b}else if(b?.k=='timer')ui.sheet=b;else{ui.sheet=null;ui.brush=id;ui.tab='today'}ui.back=null;render();const t=$('#tray');if(t&&!ui.sheet)t.scrollLeft=9999;toast(`加好「${n}」了`)},
+edact(id){const a=act(id);ui.f={an:a.n,c:a.c,aid:id};ui.hsv=toHsv(a.c);open('newact')},
+pal(k){const n=palOf(k);S.acts.forEach(a=>{if(n[a.id]&&PALS.some(q=>palOf(q[0])[a.id]==a.c))a.c=n[a.id]});S.pal=k;render();toast('換好了，自己調過的顏色沒有動')},
+saveact(){const n=(ui.f.an||'').trim();if(!n)return toast('先幫這個顏色取個名字');if(ui.f.aid){Object.assign(act(ui.f.aid),{n,c:ui.f.c});ui.sheet={k:'pals'};ui.back=null;render();return toast(`「${n}」存好了`)}const id='u'+Date.now();S.acts.push({id,n,c:ui.f.c});const b=ui.back;if(b?.k=='plan'){ui.f.a=id;ui.sheet=b}else if(b?.k=='timer'||b?.k=='pals')ui.sheet=b;else{ui.sheet=null;ui.brush=id;ui.tab='today'}ui.back=null;render();const t=$('#tray');if(t&&!ui.sheet)t.scrollLeft=9999;toast(`加好「${n}」了`)},
 undo(){if(ui.undo.length){const u=JSON.parse(ui.undo.pop());[S.days,S.del]=u;if(u[2]&&!S.timer)S.timer=u[2];$('#toast').hidden=true;render()}},
 
 start(a){S.timer={a,t0:Date.now()};ui.day=TODAY;ui.sheet=null;ui.tab='today';ui.brush=null;render();$('#view').scrollTop=0},
@@ -381,8 +412,11 @@ savework(id){const w=S.works.find(w=>w.id==id);return saveFile(beads(document.cr
 };
 document.addEventListener('click',e=>{if(e.timeStamp-swiped<400)return;if(e.target.id=='shade')return A.close();const b=e.target.closest('[data-a]');if(b&&!b.disabled){$('#toast').hidden=true;const s=b.dataset.a,i=s.indexOf(':');A[i<0?s:s.slice(0,i)](i<0?'':s.slice(i+1));return}const c=e.target.closest('#grid [data-h]');if(c&&(!ui.brush||e.detail==0)){if(ui.brush){snap();put(+c.dataset.h);render()}else A.cell(+c.dataset.h)}});
 document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('path[data-h],.core')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}if(e.key=='Escape'){if(ui.story>=0)A.story(-1);else if(ui.sheet)A.close()}});
-document.addEventListener('input',e=>{const f=e.target.dataset.f;if(f){ui.f[f]=e.target.value;if(f=='from'&&+ui.f.to<=+e.target.value){ui.f.to=+e.target.value+1;$('#pt').value=ui.f.to}}});
-document.addEventListener('change',async e=>{const t=e.target;if(t.id=='rs'&&t.files[0]){try{const b=JSON.parse(await t.files[0].text());if(b.v!==1||!b.days||!Array.isArray(b.acts)||!b.acts.every(a=>/^#[0-9a-f]{6}$/i.test(a.c)&&/^\w+$/.test(a.id)))throw 0;S=b;reauto();ui.sheet=null;ui.day=TODAY;ui.undo=[];render();toast('還原好了')}catch{toast('這不是 EMERALD 的備份檔')}return}if(t.dataset.s){S.set[t.dataset.s]=+t.value;reauto();render()}if(t.dataset.f=='c')render();
+{let on=false;const mv=e=>{const b=$('#sv').getBoundingClientRect(),q=(v,a,l)=>Math.max(0,Math.min(1,(v-a)/l));ui.hsv=[ui.hsv[0],q(e.clientX,b.x,b.width),1-q(e.clientY,b.y,b.height)];tune()};
+document.addEventListener('pointerdown',e=>{if(e.target.id=='sv'){on=true;e.target.setPointerCapture(e.pointerId);mv(e)}});document.addEventListener('pointermove',e=>{if(on&&$('#sv'))mv(e)});for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>on=false)}
+document.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(e.target.id=='sv'&&k){e.preventDefault();const z=(v,d)=>Math.max(0,Math.min(1,v+d*.02));ui.hsv=[ui.hsv[0],z(ui.hsv[1],k[0]),z(ui.hsv[2],k[1])];tune()}});
+document.addEventListener('input',e=>{if(e.target.id=='hue'){ui.hsv[0]=+e.target.value;return tune('hue')}if(e.target.id=='hex'){const v='#'+e.target.value.replace(/[^0-9a-f]/gi,'').toLowerCase();if(v.length==7){ui.f.c=v;ui.hsv=toHsv(v);tune('hex')}return}if(e.target.id=='an')setTimeout(()=>tune('hex'));const f=e.target.dataset.f;if(f){ui.f[f]=e.target.value;if(f=='from'&&+ui.f.to<=+e.target.value){ui.f.to=+e.target.value+1;$('#pt').value=ui.f.to}}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.id=='rs'&&t.files[0]){try{const b=JSON.parse(await t.files[0].text());if(b.v!==1||!b.days||!Array.isArray(b.acts)||!b.acts.every(a=>/^#[0-9a-f]{6}$/i.test(a.c)&&/^\w+$/.test(a.id)))throw 0;S=b;repal();reauto();ui.sheet=null;ui.day=TODAY;ui.undo=[];render();toast('還原好了')}catch{toast('這不是 EMERALD 的備份檔')}return}if(t.dataset.s){S.set[t.dataset.s]=+t.value;reauto();render()}if(t.id=='hex')tune();
  if(t.id=='ph'&&t.files[0]){const u=URL.createObjectURL(t.files[0]),i=new Image;i.onload=()=>{const z=Math.min(1,720/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*z;c.height=i.height*z;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ui.f.img=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(u);if(ui.sheet?.k=='special')render()};i.onerror=()=>toast('這張照片打不開，換 JPG 或 PNG 試試');i.src=u}});
 /* 塗色與拼豆的滑動 */
 let drag=null;
