@@ -1,6 +1,6 @@
 // 有網路時拿最新版，沒網路時用上次的版本。只處理 APP 自己的檔案，不碰 Google 資料。
-const NAME = 'emerald-3';
-const FILES = ['./', 'config.js', 'google.js', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'fonts/cactus.css', 'fonts/emerald-sans-400.woff2?v=3', 'fonts/emerald-sans-700.woff2?v=3'];
+const NAME = 'emerald-4';
+const FILES = ['./', 'config.js', 'google.js', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'fonts/cactus.css', 'fonts/emerald-sans-400.woff2?v=4', 'fonts/emerald-sans-700.woff2?v=4'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('emerald-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
