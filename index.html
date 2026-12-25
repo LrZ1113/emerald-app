@@ -82,7 +82,10 @@ nav button[aria-current=true]:before{content:"";position:absolute;top:-1px;left:
 .chip.plain{padding:6px 14px}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
 .spc{border-radius:0;aspect-ratio:1/1.618034;position:relative;overflow:hidden;display:grid;place-items:center;align-content:center;gap:8px;font-size:13px;color:#111;width:100%}
-.gold{background:#c2a057}.silver{background:#aab2b9}.rose{background:#c48f7f}
+.gold{background:linear-gradient(135deg,#8f6b2a 0%,#d9b866 22%,#fff3c9 42%,#caa048 58%,#9a7430 78%,#e3c67c 100%)}.silver{background:linear-gradient(135deg,#7d858c 0%,#cfd5da 22%,#ffffff 42%,#b3bac0 58%,#858d94 78%,#dde1e5 100%)}.rose{background:linear-gradient(135deg,#9a5f4e 0%,#dca28f 22%,#ffe6dc 42%,#cd8d79 58%,#a2674f 78%,#ebb9a8 100%)}
+.spc::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-100%);animation:glint 7s ease-in-out infinite}.spc:nth-child(2)::after{animation-delay:.25s}.spc:nth-child(3)::after{animation-delay:.5s}
+.spc img,.spc span{z-index:1}
+@keyframes glint{0%{transform:translateX(-100%)}28%,100%{transform:translateX(100%)}}
 .spc img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:cover;border-radius:0}
 .spc span{position:relative}.spc.has.up1 img{height:calc(100% - 38px)}.spc.has span{position:absolute;bottom:5px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-bottom:1px solid var(--line);margin:21px 0 34px}
@@ -141,6 +144,7 @@ const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.i
 const SW=['#d8322a','#ec7a2d','#f2b705','#f6dc6b','#a9b84a','#2f7d5b','#5fa8a0','#8bb8d4','#1f4e9e','#16305f','#5b4a8a','#a65a8f','#e59aa6','#8a6648'];
 const SPN={gold:['金色方塊','這個月最開心的瞬間'],silver:['銀色方塊','和好友一起完成'],rose:['玫瑰金方塊','和家人伴侶最重要的時刻']};
 const SPC={gold:'#c2a057',silver:'#aab2b9',rose:'#c48f7f'};
+const SPG={gold:'#8f6b2a #d9b866 #fff3c9 #caa048 #9a7430 #e3c67c',silver:'#7d858c #cfd5da #ffffff #b3bac0 #858d94 #dde1e5',rose:'#9a5f4e #dca28f #ffe6dc #cd8d79 #a2674f #ebb9a8'},SPAT=[0.0,0.22,0.42,0.58,0.78,1.0];
 tick();
 /* ---------- 起始資料 ---------- */
 function auto(k,h,s){const w=D(k).getDay();const inR=(a,b)=>a<b?h>=a&&h<b:h>=a||h<b;if(inR(s.sf,s.st))return'sleep';if(s.wd.includes(w)&&h>=s.wf&&h<s.wt&&h!==12)return'work';return null}
@@ -210,7 +214,7 @@ function picture(kind,key,o={}){CP=o.bare&&DK?DARK:LIGHT;
  const H=Math.round(head+spH+rows*(s+g)-g+(names.length?ly+66+40:0)+(o.bare?0:140)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  if(!o.bare){x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#111';x.textBaseline='alphabetic';x.font='88px '+SERIF;x.fillText(kind=='day'?label(key):kind=='week'?label(key)+' 這一週':monName(key),P,140);x.font='40px '+FONT;x.fillStyle='#666';x.fillText(`收集了 ${list.filter(Boolean).length} 個方塊`,P,196)}
  let y=head;
- if(sp){['gold','silver','rose'].forEach((k,i)=>{const X=P+i*(spS+24),v=sp[k]||{};x.fillStyle=SPC[k];x.beginPath();x.rect(X,y,spS,spS);x.fill();const im=img(v.img);if(im){x.save();x.beginPath();x.rect(X+14,y+14,spS-28,spS-28);x.clip();const z=Math.min(im.naturalWidth,im.naturalHeight);x.drawImage(im,(im.naturalWidth-z)/2,(im.naturalHeight-z)/2,z,z,X+14,y+14,spS-28,spS-28);x.restore()}});y+=spH}
+ if(sp){['gold','silver','rose'].forEach((k,i)=>{const X=P+i*(spS+24),v=sp[k]||{};const gr=x.createLinearGradient(X,y,X+spS,y+spS);SPG[k].split(' ').forEach((c,j)=>gr.addColorStop(SPAT[j],c));x.fillStyle=gr;x.beginPath();x.rect(X,y,spS,spS);x.fill();const im=img(v.img);if(im){x.save();x.beginPath();x.rect(X+14,y+14,spS-28,spS-28);x.clip();const z=Math.min(im.naturalWidth,im.naturalHeight);x.drawImage(im,(im.naturalWidth-z)/2,(im.naturalHeight-z)/2,z,z,X+14,y+14,spS-28,spS-28);x.restore()}});y+=spH}
  for(let i=0;i<(o.time||o.cells?total:list.length);i++){const r=i/cols|0;block(x,list[i],P+lab+(i%cols)*(s+g),y+r*(s+g),s);if(lab&&i%cols==0&&(kind=='week'?r%2==0:r%5==0)){x.fillStyle=CP.soft;x.font=(kind=='week'?47:40)+'px '+FONT;x.fillText(kind=='week'?WD[D(ks[r/2]).getDay()]:r+1,P,y+r*(s+g)+s*.5+15)}}
  y+=rows*(s+g)-g+40;
  leg.forEach(([a,X,Y])=>{block(x,col(a),X,y+Y,46);x.fillStyle='#111';x.font='38px '+FONT;x.fillText(nm(a),X+58,y+Y+38)});
