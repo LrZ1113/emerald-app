@@ -5,6 +5,6 @@ window.EMERALD_CLIENT_ID = '673878245370-jee0c7vqg0oulbrjohm1liftm2qkmorg.apps.g
 window.EMERALD_ACCOUNT = {
   google: '', // 登入專用的 Google 用戶端 ID，和上面那個是不同的 Google 專案
   url: 'https://xsltjqzokmriucipwxpd.supabase.co',
-  key: '', // sb_publishable_ 開頭
+  key: 'sb_publishable_hVijxHUB_z_eMsW1NdeS6Q_tgpBK2lc',
   photos: true, // 特殊方塊的照片要不要一起備份；false 就只留在手機
 };
