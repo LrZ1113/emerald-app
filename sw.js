@@ -6,7 +6,8 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promi
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  const key = e.request.mode === 'navigate' ? './' : e.request;
+  // 只有 APP 首頁存成 './'；privacy.html 等其他頁面用自己的網址，才不會蓋掉首頁
+  const key = e.request.mode === 'navigate' && /\/(index\.html)?$/.test(u.pathname) ? './' : e.request;
   // 中文字體切成很多小檔，內容不會變，下載過就直接用
   if (u.pathname.includes('/fonts/cactus/')) {
     e.respondWith(caches.match(e.request).then(h => h || fetch(e.request).then(r => {
