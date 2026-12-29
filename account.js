@@ -1,0 +1,109 @@
+/* 帳號：用 Google 登入 Supabase，讀寫自己的那一份雲端資料。
+   只要求姓名、email 和大頭照，和行事曆、睡眠的授權（google.js）完全分開。 */
+window.Account = (() => {
+  const C = window.EMERALD_ACCOUNT || {}, KEY = 'emerald-account-1';
+  const redirect = () => location.origin + location.pathname.replace(/index\.html$/, '');
+  /* a：登入憑證；m：這支手機和雲端上次同步到哪裡，登出後仍保留 */
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+  const put = () => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
+  const on = () => !!(C.google && C.url && C.key);
+  const fail = (status, body = '') => Object.assign(new Error('account ' + status), { status, body });
+
+  async function login() {
+    const nonce = crypto.randomUUID() + crypto.randomUUID();
+    const sum = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce));
+    d.p = { nonce, state: 'acct-' + crypto.randomUUID() };
+    put();
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+      client_id: C.google, redirect_uri: redirect(), response_type: 'id_token', scope: 'openid email profile',
+      state: d.p.state, nonce: [...new Uint8Array(sum)].map(b => b.toString(16).padStart(2, '0')).join(''),
+      prompt: 'select_account',
+    }));
+  }
+
+  /* 從 Google 回來。不是帳號登入就回 null，留給 google.js 處理 */
+  function arrive() {
+    const p = new URLSearchParams(location.hash.slice(1) || location.search), s = p.get('state') || '';
+    if (!s.startsWith('acct-')) return null;
+    history.replaceState(null, '', redirect());
+    const w = d.p;
+    delete d.p;
+    put();
+    if (!w || w.state !== s) return { err: '登入沒有完成，請再按一次' };
+    if (!p.get('id_token')) return { err: p.get('error') === 'access_denied' ? '已取消登入' : 'Google 登入失敗：' + (p.get('error') || '沒有回應') };
+    return { token: p.get('id_token'), nonce: w.nonce };
+  }
+
+  async function auth(kind, body) {
+    const r = await fetch(C.url + '/auth/v1/token?grant_type=' + kind, {
+      method: 'POST', headers: { apikey: C.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    if (!r.ok) throw fail(r.status, await r.text());
+    const j = await r.json();
+    d.a = {
+      at: j.access_token, rt: j.refresh_token, exp: Date.now() + j.expires_in * 1e3, uid: j.user.id,
+      email: j.user.email || '', name: j.user.user_metadata?.full_name || j.user.user_metadata?.name || '',
+    };
+    put();
+  }
+  const enter = b => auth('id_token', { provider: 'google', id_token: b.token, nonce: b.nonce });
+
+  let fresh;
+  async function token() {
+    if (!d.a) throw fail(401);
+    if (Date.now() > d.a.exp - 60e3) {
+      fresh ||= auth('refresh_token', { refresh_token: d.a.rt }).catch(e => {
+        // 只有憑證真的失效才登出；沒網路或伺服器忙就下次再試
+        if (e.status >= 400 && e.status < 500 && e.status !== 429) { delete d.a; d.out = true; put(); }
+        throw e;
+      }).finally(() => { fresh = null; });
+      await fresh;
+    }
+    return d.a.at;
+  }
+
+  async function api(method, path, body, prefer) {
+    const t = await token();
+    const r = await fetch(C.url + '/rest/v1/' + path, {
+      method, cache: 'no-store',
+      headers: { apikey: C.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json', ...(prefer && { Prefer: prefer }) },
+      ...(body && { body: JSON.stringify(body) }),
+    });
+    if (!r.ok) throw fail(r.status, await r.text());
+    const x = await r.text();
+    return x ? JSON.parse(x) : null;
+  }
+
+  const mine = () => 'user_id=eq.' + d.a.uid;
+  return {
+    on, login, arrive, put, photosOn: C.photos !== false,
+    async enter(b) { await enter(b); delete d.out; put(); },
+    user: () => d.a || null,
+    expired: () => !!d.out,
+    meta: () => (d.m ||= {}),
+    setMeta(m) { d.m = m; put(); },
+    head: async () => (await api('GET', 'states?select=rev&' + mine()))[0]?.rev ?? null,
+    load: async () => (await api('GET', 'states?select=rev,data&' + mine()))[0] || null,
+    /* 回傳新的版本號；雲端已經被別支手機改過就回傳 null，不會蓋掉 */
+    async store(data, rev) {
+      if (rev == null) {
+        try { await api('POST', 'states', { data, rev: 1 }, 'return=minimal'); return 1; }
+        catch (e) { if (e.status === 409) return null; throw e; }
+      }
+      const r = await api('PATCH', `states?select=rev&${mine()}&rev=eq.${rev}`, { data, rev: rev + 1, updated_at: new Date().toISOString() }, 'return=representation');
+      return r?.[0]?.rev ?? null;
+    },
+    photos: async () => (await api('GET', 'photos?select=id&' + mine())).map(x => x.id),
+    photo: async id => (await api('GET', `photos?select=img&${mine()}&id=eq.${id}`))[0]?.img,
+    addPhoto: (id, img) => api('POST', 'photos', { id, img }, 'resolution=ignore-duplicates,return=minimal'),
+    dropPhoto: id => api('DELETE', `photos?${mine()}&id=eq.${id}`),
+    async logout() {
+      const a = d.a;
+      delete d.a; delete d.out; put();
+      if (a) await fetch(C.url + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: C.key, Authorization: 'Bearer ' + a.at } }).catch(() => {});
+    },
+    async remove() { await api('POST', 'rpc/delete_account', {}); d = {}; put(); },
+    forget() { d = {}; put(); },
+  };
+})();

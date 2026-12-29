@@ -154,6 +154,7 @@ textarea{resize:none;display:block}
 </div>
 <script src="config.js"></script>
 <script src="google.js"></script>
+<script src="account.js"></script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -187,7 +188,7 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}if(!S||S.v!==1)S=seed()
 /* 換預設色系時，只換使用者沒改過的顏色 */
 function repal(){S.ev??=[];if(S.pop)return;const n=palOf('pop');S.acts.forEach(a=>{if(n[a.id]&&PALS.some(q=>palOf(q[0])[a.id]==a.c))a.c=n[a.id]});S.pal='pop';S.pop=1}
 repal();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}};
+const save=()=>{Cloud.soon();try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}};
 const ui={tab:'today',day:TODAY,brush:null,rev:'day',rk:add(TODAY,-1),sheet:null,f:{},undo:[],tool:'put',bead:'sport',bundo:[],guide:null,story:-1};
 /* ---------- 小工具 ---------- */
 const act=id=>S.acts.find(a=>a.id==id),col=id=>SPC[id]||(id=='sleep'?(S.set.sc=='white'?'#ffffff':'#111111'):act(id)?.c||'#888'),nm=id=>SPN[id]?.[0]||act(id)?.n||'';
@@ -252,6 +253,55 @@ function relay(){
 const night=k=>(S.sync?.sl||[]).filter(s=>s.main&&K(new Date(s.e))==k).at(-1);
 const hm=t=>{const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')},dur=m=>`${Math.floor(m/60)} 小時${m%60?` ${m%60} 分`:''}`;
 const nightLine=k=>{const s=night(k);return s?`睡了 ${dur(s.m)}，${hm(s.s)} 到 ${hm(s.e)}`:''};
+/* ---------- 帳號與雲端：手機上的紀錄是主角，雲端是一份備份 ---------- */
+const CLOUDNOTE=`登入後，方塊、${Account.photosOn?'照片':'文字'}和自己加的行程會備份到雲端，${Account.photosOn?'':'照片只留在手機，'}其他使用者看不到，但管理 EMERALD 的人技術上可以讀取。從 Google 讀來的行程和睡眠不會上傳。`;
+const okData=b=>!!b&&b.v===1&&!!b.days&&Array.isArray(b.acts)&&b.acts.every(a=>/^#[0-9a-f]{6}$/i.test(a.c)&&/^\w+$/.test(a.id))&&(!b.ev||Array.isArray(b.ev)&&b.ev.every(okEv));
+const Cloud=(()=>{
+ const canon=v=>Array.isArray(v)?'['+v.map(canon)+']':v&&typeof v=='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k]))+'}':JSON.stringify(v??null);
+ const h53=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)+s.length.toString(36)};
+ const seen=new Map,ph=s=>{if(!seen.has(s))seen.set(s,h53(s).padStart(4,'0'));return seen.get(s)};
+ /* 從 Google 來的格子不上傳，換回底下原本的格子；S.map 裡的名稱來自 Google 行程，也不上傳；行程產生的格子由 S.ev 重新排 */
+ const cell=c=>{while(c&&/^(cal|hs|ev)$/.test(c.s))c=typeof c.u=='string'?{a:c.u,s:'auto'}:c.u;if(!c)return null;const{n,...o}=c;return n&&!(n in S.map)?{...o,n}:o};
+ function pack(S){const{sync,cals,map,dr,hello,...o}=S,days={},sp={},pics={};
+  for(const k in S.days){const l=S.days[k].map(cell);if(l.some(Boolean))days[k]=l}
+  for(const m in S.sp)for(const q in S.sp[m]){const v=S.sp[m][q];if(!Object.keys(v).length)continue;const w={...v};if(!Account.photosOn){delete w.img;if(v.img||v.np)w.np=1}else{delete w.np;if(v.img){const id=`${m}_${q}_${ph(v.img)}`;w.img=id;pics[id]=v.img}}(sp[m]??={})[q]=w}
+  return{data:{...o,days,sp},pics}}
+ /* 自動填的格子每天都會變，不算使用者的修改 */
+ const sign=d=>{const{gen,first,...o}=d,days={};for(const k in d.days){const l=d.days[k].map(c=>c?.s=='auto'?null:c);if(l.some(Boolean))days[k]=l}return h53(canon({...o,days}))};
+ const some=()=>{const d=pack(S).data;return Object.values(d.days).some(l=>l.some(c=>c?.s=='me'))||Object.keys(d.sp).length||S.ev.length||S.works.length||S.board.some(Boolean)||!!S.timer};
+ let t,run=null,last=0,note='',wait=false;
+ const say=e=>!Account.user()?'登入過期，請重新登入':e.quota?'手機空間不夠，沒有放進雲端的紀錄':navigator.onLine===false?'沒有網路，連上後會自動備份':'備份沒有成功，稍後會再試';
+ async function push(){const m=Account.meta(),uid=Account.user().uid,{data,pics}=pack(S),h=sign(data);if(m.rev!=null&&h==m.hash)return;
+  const have=new Set(await Account.photos());for(const id in pics)if(!have.has(id))await Account.addPhoto(id,pics[id]);
+  const rev=await Account.store(data,m.rev);if(rev==null)return pull();Account.setMeta({uid,rev,hash:h,at:Date.now()});
+  for(const id of have)if(!(id in pics))await Account.dropPhoto(id).catch(()=>{})}
+ async function pull(force){const m=Account.meta(),uid=Account.user().uid,before=sign(pack(S).data),c=await Account.load();if(!c)return;
+  if(!okData(c.data))throw Error('data');
+  if(!m.ask&&sign(c.data)==before){Account.setMeta({uid,rev:c.rev,hash:before,at:Date.now()});return}
+  if(!force&&(m.ask||some()&&before!=m.hash))return ask(true);
+  const sp={};for(const k in c.data.sp)for(const q in c.data.sp[k]){const v={...c.data.sp[k][q]};/* np：照片只留在原本那支手機 */if(v.np&&S.sp[k]?.[q]?.img)v.img=S.sp[k][q].img;else if(v.img){const id=v.img,old=S.sp[k]?.[q]?.img;v.img=old&&`${k}_${q}_${ph(old)}`==id?old:await Account.photo(id);if(!/^data:image\/jpeg;base64,/.test(v.img||''))throw Error('photo')}(sp[k]??={gold:{},silver:{},rose:{}})[q]=v}
+  /* 下載時使用者又改了東西，或正在編輯，就先不換，等下次 */
+  if(sign(pack(S).data)!=before||!force&&(ui.sheet&&ui.sheet.k!='settings'||drag||ui.story>=0)){last=0;return}
+  const old=S;S={...seed(),...c.data,sp,sync:old.sync,cals:old.cals,map:old.map,dr:old.dr,hello:old.hello};repal();reauto();
+  if(!save()){S=old;save();throw Object.assign(Error('quota'),{quota:1})}
+  Account.setMeta({uid,rev:c.rev,hash:sign(pack(S).data),at:Date.now()});ui.undo=[];ui.bundo=[];ui.sheet=null;render();toast('已換成雲端的紀錄')}
+ function ask(cloud){const m=Account.meta();if(!m.ask)Account.setMeta({...m,ask:'both'});if(ui.sheet&&ui.sheet.k!='settings'){last=0;return}ui.sheet={k:'merge',cloud,other:m.ask=='other'};render()}
+ async function look(){const u=Account.user();let m=Account.meta();
+  if(m.uid!=u.uid){const other=m.uid&&some();Account.setMeta(m={uid:u.uid,...(other?{ask:'other'}:{})})}
+  const r=await Account.head();
+  if(r==null){if(m.ask=='other')return ask(false);if(m.rev!=null||m.ask)Account.setMeta({uid:u.uid});return push()}
+  if(m.ask||r!==m.rev)return pull();return push()}
+ /* 一次只做一件事 */
+ const go=f=>{if(!Account.on()||!Account.user())return Promise.resolve();if(run)return run;last=Date.now();wait=false;run=f().then(()=>{note=''},e=>{note=say(e)}).finally(()=>{run=null;if(ui.sheet?.k=='settings')render();if(wait)soon()});return run};
+ const soon=()=>{if(!Account.on()||!Account.user()||Account.meta().ask)return;if(run){wait=true;return}clearTimeout(t);t=setTimeout(()=>{if(sign(pack(S).data)!=Account.meta().hash)go(look)},3000)};
+ return{soon,flush:()=>Account.user()&&!Account.meta().ask?go(look):Promise.resolve(),check:f=>{if(f||Date.now()-last>6e4)return go(look).then(()=>{if(f)toast(note||(Account.meta().ask?'請先選要用哪一份紀錄':'已備份到雲端'))})},note:()=>note,busy:()=>!!run,
+  pick(w){if(run)return;const m=Account.meta(),uid=Account.user()?.uid,cloud=ui.sheet.cloud;ui.sheet=null;
+   if(w=='cloud'&&!cloud){S=seed();reauto();Account.setMeta({uid});render();return go(push).then(()=>note&&toast(note))}
+   if(w=='cloud')return go(()=>pull(true)).then(()=>note&&toast(note));
+   render();go(async()=>{const r=await Account.head();Account.setMeta({uid,...(r!=null?{rev:r,hash:''}:{})});await push()}).then(()=>toast(note||'手機上的紀錄已放進雲端'))}}
+})();
+const aset=()=>{if(!Account.on())return'';const u=Account.user(),m=Account.meta(),h='<h2 style="margin:34px 0 13px">帳號</h2>';if(!u)return h+`<p class="muted">${Account.expired()?'登入過期了，請重新登入。':CLOUDNOTE}</p><button class="btn w" style="margin-top:12px" data-a="login">用 Google 登入</button>`;
+ return h+`<p>${esc(u.name||u.email)}${u.name?`<br><span class="muted">${esc(u.email)}</span>`:''}</p><p class="muted" style="margin-top:8px">${Cloud.busy()?'正在備份':esc(Cloud.note())||(m.ask?'還沒選要用哪一份紀錄，先暫停備份':m.at?`上次備份：${K(new Date(m.at))==TODAY?'今天':label(K(new Date(m.at)))} ${hm(m.at)}`:'還沒備份')}</p><div class="row" style="margin-top:12px"><button class="btn alt" style="flex:1" data-a="logout">登出</button><button class="btn" style="flex:1" data-a="cloud">${m.ask?'選擇紀錄':'立即備份'}</button></div><button class="btn alt w" style="margin-top:12px" data-a="bye">${ui.bye?'再按一次，永久刪除帳號和雲端資料':'刪除帳號'}</button>`};
 /* ---------- 畫圖 ---------- */
 const imgs={};
 const src=s=>s||'';
@@ -357,7 +407,7 @@ const spTile=(m,k)=>{const v=SP(m)[k];return`<button class="spc ${k}" data-a="sp
 let busy=false;
 /* 睡眠目前是真實紀錄還是預設時間；沒有真實紀錄時說明原因 */
 const slpWhy=()=>{const y=S.sync||{};return!G.info().sleep?'還沒連接 Google Health':y.eSl?y.eSl:!y.okSl?'還沒有讀取，請按更新':!y.sl?.length?'連上了，但最近 30 天沒有睡眠紀錄':'Google Health 還沒有昨晚的紀錄'};
-const slpRow=()=>{const n=nightLine(TODAY),b=(a,h)=>`<button class="timer" data-a="${a}"><span class="w">昨晚</span><span style="flex:1;padding:8px 0">${h}</span>${I(ic.next,18)}</button>`;return n?`<div class="timer"><span class="w">昨晚</span><span style="flex:1;padding:8px 0">${n}<br><span class="muted">Google Health 的真實紀錄</span></span></div>`:S.set.auto?b(G.info().id&&!G.info().sleep?'conslp':'open:settings',`睡眠是預設時間<br><span class="muted">${esc(slpWhy())}</span>`):''};
+const slpRow=()=>{const n=nightLine(TODAY),b=(a,h)=>`<button class="timer" data-a="${a}"><span class="w">昨晚</span><span style="flex:1;padding:8px 0">${h}</span>${I(ic.next,18)}</button>`;return n?`<div class="timer"><span class="w">昨晚</span><span style="flex:1;padding:8px 0">${n}<br><span class="muted">Google Health 的真實紀錄</span></span></div>`:S.set.auto&&gOk()?b(G.info().id&&!G.info().sleep?'conslp':'open:settings',`睡眠是預設時間<br><span class="muted">${esc(slpWhy())}</span>`):''};
 const syncBtn=()=>G.info().ever?`<button class="icon" style="margin:0 -8px 0 0" data-a="sync" ${busy?'disabled':''} aria-label="${busy?'正在讀取行事曆和睡眠':'更新行事曆和睡眠'}">${I('<path d="M19.500 12a7.500 7.500 0 11-2.400-5.500M19.500 3.500v4h-4"/>')}</button>`:'';
 const firstDay=()=>Object.keys(S.days).filter(k=>S.days[k].some(Boolean)).sort()[0]||TODAY;
 /* 小錶盤：24 條刻度，直徑是圓環的 1 / 1.618² */
@@ -391,7 +441,9 @@ lib(){const m=stock(),l=Object.entries(m).filter(a=>a[1]>0||S.board.includes(a[0
 };
 const mins=()=>Math.max(0,Math.floor((Date.now()-S.timer.t0)/6e4)),blocks=()=>Math.max(1,Math.ceil(mins()/60));
 const opt=(a,b,v,u=':00')=>Array.from({length:b-a+1},(_,i)=>`<option value="${a+i}"${a+i==v?' selected':''}>${a+i}${u}</option>`).join('');
-function gset(){const c=G.info();if(!c.id||ui.editId)return`<p class="muted">第一次使用要先貼上 Google 用戶端 ID，步驟在設定說明裡。</p><label class="f" for="cid">Google 用戶端 ID</label><input type="text" id="cid" data-f="cid" value="${esc(ui.f.cid??c.id)}" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="…apps.googleusercontent.com"><button class="btn w" style="margin-top:12px" data-a="saveid">儲存 ID</button>`;
+/* 其他人的帳號還不能連接行事曆和睡眠（Google 專案是 Personal），有登入功能時先收起來 */
+const gOk=()=>!Account.on()||G.info().ever||ui.dev;
+function gset(){const c=G.info();if(!gOk())return`<p class="muted">還在測試，目前只有開發者的 Google 帳號可以連接。</p><button class="btn alt w" style="margin-top:12px" data-a="dev">我是開發者</button>`;if(!c.id||ui.editId)return`<p class="muted">第一次使用要先貼上 Google 用戶端 ID，步驟在設定說明裡。</p><label class="f" for="cid">Google 用戶端 ID</label><input type="text" id="cid" data-f="cid" value="${esc(ui.f.cid??c.id)}" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="…apps.googleusercontent.com"><button class="btn w" style="margin-top:12px" data-a="saveid">儲存 ID</button>`;
  if(!c.ever)return`<p>EMERALD 只會讀取行程和睡眠，不會更改或上傳。</p><button class="btn w" style="margin-top:12px" data-a="connect">連接 Google</button>`;
  const st=(n,ok,e)=>`<div class="row sp" style="min-height:44px;border-bottom:1px solid var(--line)"><span>${n}</span><span class="muted" style="text-align:right">${e?esc(e):ok}</span></div>`,y=S.sync||{},l=Object.entries(S.cals);
  return st('行事曆',!c.cal?'還沒連接':y.ev?`${y.ev.length} 個行程`:'還沒有讀取',c.cal&&y.eCal)+(c.cal?'':`<button class="btn w" style="margin:13px 0" data-a="concal">連接行事曆</button>`)+st('睡眠',!c.sleep?'還沒連接':y.okSl&&y.sl.length?`${y.sl.length} 筆真實紀錄`:'',c.sleep&&!(y.okSl&&y.sl.length&&!y.eSl)&&slpWhy())
@@ -401,7 +453,7 @@ cal(){const m=ui.wk||monday(ui.day);return`${top('換一天')}<div class="row sp
 agenda(){const k=ui.ad,m=k.slice(0,7),ds=monthDays(m),l=evsOf(k),pad=(D(ds[0]).getDay()+6)%7;return`${top('行事曆')}<div class="row sp"><button class="icon" data-a="am:-1" aria-label="上個月">${I(ic.prev)}</button><span>${m.slice(0,4)==TODAY.slice(0,4)?'':m.slice(0,4)+' 年 '}${monName(m)}</span><button class="icon" data-a="am:1" aria-label="下個月">${I(ic.next)}</button></div>
  <div class="mon">${[...'一二三四五六日'].map(w=>`<span>${w}</span>`).join('')}${'<span></span>'.repeat(pad)}${ds.map(d=>{const e=evsOf(d);return`<button data-a="ad:${d}" class="${d==TODAY?'now':''}" aria-pressed="${d==k}" aria-label="${label(d)}，${e.length?e.length+' 個行程':'沒有行程'}">${+d.slice(8)}<u>${e.slice(0,3).map(v=>`<i class="${white(col(v.a))}" style="background:${col(v.a)}"></i>`).join('')}</u></button>`}).join('')}</div>
  <h2>${label(k)}　星期${WD[D(k).getDay()]}</h2><div class="evs" style="margin:13px 0 21px">${l.map(v=>`<button class="timer" data-a="${v.g?'evg':`evedit:${v.id}|${k}`}"><span class="q${white(col(v.a))}" style="background:${col(v.a)}"></span><span style="flex:1;min-width:0">${esc(evN(v))}<br><span class="muted">${evT(v)}${v.rep?'，'+REP[v.rep]:''}</span></span>${v.g?'<span class="muted">Google</span>':I(ic.next,18)}</button>`).join('')||'<p class="muted" style="padding:13px 0">這天還沒有行程。</p>'}</div>
- <button class="btn w" data-a="evnew:${k}">新增行程</button>${G.info().ever?'<p class="muted" style="text-align:center;margin-top:13px">Google 的行程也在這裡，只能在 Google 裡修改</p>':'<button class="btn alt w" style="margin-top:13px" data-a="open:settings">連接 Google 行事曆</button>'}`},
+ <button class="btn w" data-a="evnew:${k}">新增行程</button>${G.info().ever?'<p class="muted" style="text-align:center;margin-top:13px">Google 的行程也在這裡，只能在 Google 裡修改</p>':gOk()?'<button class="btn alt w" style="margin-top:13px" data-a="open:settings">連接 Google 行事曆</button>':''}`},
 event(){const f=ui.f,o=S.ev.find(v=>v.id==f.id);return`${top(o?'修改行程':'新增行程')}<label class="f" for="en" style="margin-top:0">名稱</label><input type="text" id="en" data-f="n" maxlength="20" value="${esc(f.n)}" placeholder="例如：和小安打球">
  <label class="f">顏色</label><div class="chips">${S.acts.map(a=>chip(a.id,'pick',f.a==a.id)).join('')}<button class="chip plain" data-a="open:newact">${I(ic.plus,18)}新增</button></div>
  <div style="margin-top:13px">${tog('全天','evall',f.all,'全天行程只記在行事曆，不會變成方塊')}</div><label class="f" for="ed" style="margin-top:8px">日期</label><input type="date" id="ed" data-f="d" value="${f.d}">
@@ -412,7 +464,8 @@ event(){const f=ui.f,o=S.ev.find(v=>v.id==f.id);return`${top(o?'修改行程':'�
  ${o?`<div class="row" style="margin-top:13px">${o.rep?`<button class="btn alt" style="flex:1" data-a="evdel:one">只刪 ${label(f.k)}</button>`:''}<button class="btn alt" style="flex:1" data-a="evdel">${o.rep?'刪掉每一次':'刪掉行程'}</button></div>`:''}<p style="margin-top:13px;display:flex;justify-content:center">${lock('只有自己看得到')}</p>`},
 hello(){const y=add(TODAY,-1);return`${top('昨天收集了 '+done([y]).filter(Boolean).length+' 塊')}<p class="muted" style="margin:-8px 0 18px">${label(y)}，除了睡眠，花最多時間的事：</p>${grid(y,true)}<div class="row" style="margin-top:21px"><button class="btn alt" style="flex:1" data-a="share:day|${y}">分享</button><button class="btn" style="flex:1" data-a="close">看今天</button></div><p style="margin-top:12px;display:flex;justify-content:center">${lock('只有自己看得到')}</p>`},
 hello(){const y=add(TODAY,-1),l=done([y]).filter(Boolean),t=tally(l.filter(a=>a!='sleep'))[0],n=nightLine(TODAY);return`${top('昨天收集了 '+l.length+' 塊')}<p class="muted" style="margin:-8px 0 14px">${label(y)}${t?`，最多的是${esc(nm(t[0]))}`:''}。空的格子可以回頭補塗。</p>${n?`<p style="margin-bottom:14px">昨晚${n}</p>`:''}${grid(y,true)}<div class="row" style="margin-top:21px"><button class="btn alt" style="flex:1" data-a="fix:${y}">補塗昨天</button><button class="btn" style="flex:1" data-a="close">看今天</button></div><p style="margin-top:12px;display:flex;justify-content:center">${lock('只有自己看得到')}</p>`},
-welcome(){const web=!G.standalone(),ios=/iPhone|iPad/.test(navigator.userAgent);return web&&ios?`${top('先裝到主畫面')}<p>EMERALD 要從主畫面打開，紀錄才會完整留在這支 iPhone。</p><ol style="padding-left:22px;margin:14px 0"><li>點 Safari 的分享按鈕，如果沒看到，先點「⋯」</li><li>往下滑，選「加入主畫面」</li><li>保持「以網頁 App 開啟」打開，再點「加入」</li><li>從主畫面點 EMERALD</li></ol><button class="btn alt w" data-a="close">先在這裡看看</button>`:`${top('一小時，一個方塊')}<p>工作和睡眠已經先幫你排好，時間可以在設定裡改。接上 Google 之後，行程和昨晚的睡眠也會自動變成方塊。</p><button class="btn w" style="margin-top:18px" data-a="open:settings">連接 Google 與設定時間</button><button class="btn alt w" style="margin-top:10px" data-a="close">先自己塗</button><p style="margin-top:12px;display:flex;justify-content:center">${lock('資料只存在這支手機')}</p>`},
+welcome(){const web=!G.standalone(),ios=/iPhone|iPad/.test(navigator.userAgent);return web&&ios?`${top('先裝到主畫面')}<p>EMERALD 要從主畫面打開，紀錄才會完整留在這支 iPhone。</p><ol style="padding-left:22px;margin:14px 0"><li>點 Safari 的分享按鈕，如果沒看到，先點「⋯」</li><li>往下滑，選「加入主畫面」</li><li>保持「以網頁 App 開啟」打開，再點「加入」</li><li>從主畫面點 EMERALD</li></ol><button class="btn alt w" data-a="close">先在這裡看看</button>`:`${top('一小時，一個方塊')}${Account.on()?`<p>工作和睡眠已經先幫你排好，時間可以在設定裡改。登入之後，紀錄會備份到雲端，換手機也還在。</p><button class="btn w" style="margin-top:18px" data-a="login">用 Google 登入</button><button class="btn alt w" style="margin-top:10px" data-a="close">先不登入</button><p class="muted" style="margin-top:12px">${CLOUDNOTE}</p>`:`<p>工作和睡眠已經先幫你排好，時間可以在設定裡改。接上 Google 之後，行程和昨晚的睡眠也會自動變成方塊。</p><button class="btn w" style="margin-top:18px" data-a="open:settings">連接 Google 與設定時間</button><button class="btn alt w" style="margin-top:10px" data-a="close">先自己塗</button><p style="margin-top:12px;display:flex;justify-content:center">${lock('資料只存在這支手機')}</p>`}`},
+merge(){const o=ui.sheet.other,c=ui.sheet.cloud;return`${top(c?'要用哪一份紀錄？':'這支手機有別的帳號的紀錄')}<p>${c?`${o?'這支手機的紀錄屬於另一個帳號，':'這支手機和雲端都有新的紀錄，'}兩份不一樣，只能留下一份。`:'要把它們放進現在登入的帳號嗎？'}</p><p class="muted" style="margin-top:10px">不確定的話，先把這支手機的紀錄備份成檔案，之後可以還原。</p><button class="btn alt w" style="margin-top:18px" data-a="backup">先備份這支手機的紀錄</button><button class="btn w" style="margin-top:10px" data-a="pick:cloud">${c?'用雲端的，取代手機上的':'不要，從空白開始'}</button><button class="btn w" style="margin-top:10px" data-a="pick:phone">${c?'用手機上的，取代雲端的':'放進這個帳號'}</button>`},
 plan(){const f=ui.f;return`${top(f.edit?`${label(f.d)} ${f.from}:00`:'預排行程')}${f.a=='sleep'&&(f.src=='auto'||f.src=='hs')?`<p class="muted" style="margin-bottom:13px">${f.src=='hs'?'這是 Google Health 的真實紀錄。':'這是設定裡的預設睡眠時間，不是真實紀錄。'}</p>`:''}<div><div><label class="f" for="pd">日期</label><select id="pd" data-f="d">${range(f.d<TODAY?f.d:TODAY,f.d<TODAY?1:8).map(d=>`<option value="${d}"${d==f.d?' selected':''}>${label(d)}</option>`).join('')}</select></div></div><div class="row"><div style="flex:1"><label class="f" for="pf">開始</label><select id="pf" data-f="from">${opt(0,23,f.from)}</select></div><div style="flex:1"><label class="f" for="pt">結束</label><select id="pt" data-f="to">${opt(1,24,f.to)}</select></div></div>
  <label class="f" for="pn">名稱（可以不填）</label><input type="text" id="pn" data-f="n" maxlength="12" value="${esc(f.n)}" placeholder="例如：和小安打球">
  <label class="f">顏色</label><div class="chips">${S.acts.map(a=>chip(a.id,'pick',f.a==a.id)).join('')}<button class="chip plain" data-a="open:newact">${I(ic.plus,18)}新增</button></div>
@@ -425,12 +478,12 @@ pals(){const H=[...'sssssss'].map(()=>'sleep').concat('eat,read,work,work,work,e
  return`${top('顏色')}<p>先選一套預設色系，再把想改的顏色調成你喜歡的樣子。</p>${PALS.map(([k,n,t])=>`<section class="pal"><div class="row sp"><div><h2>${n}</h2><p class="muted">${t}</p></div><button class="btn${S.pal==k?'':' alt'}" style="flex:none;min-width:89px" data-a="pal:${k}" ${S.pal==k?'disabled':''}>${S.pal==k?'使用中':'使用'}</button></div><div class="two">${ring(palOf(k),0)}${ring(palOf(k),1)}</div></section>`).join('')}
  <h2 style="margin:34px 0 13px">我的顏色</h2>${S.acts.filter(a=>a.id!='sleep').map(a=>`<button class="timer" data-a="edact:${a.id}" aria-label="調整${esc(a.n)}的顏色"><span class="q${white(a.c)}" style="background:${a.c}"></span><span style="flex:1">${esc(a.n)}</span>${I(ic.next,18)}</button>`).join('')}<button class="btn alt w" style="margin-top:21px" data-a="open:newact">新增顏色</button>`},
 timer(){return`${top('現在要做什麼？')}<div class="chips">${S.acts.filter(a=>a.id!='sleep').map(a=>chip(a.id,'start')).join('')}<button class="chip plain" data-a="open:newact">${I(ic.plus,18)}新增</button></div><p class="note" style="margin-top:16px">不到一小時也會算一塊，就算只是去領個包裹。</p><p class="muted" style="margin-top:10px">可以先關掉 APP，回來時會接著算。</p>`},
-settings(){const s=S.set;return`${top('設定')}<h2>外觀</h2><div class="seg" style="margin:13px 0 21px">${[['light','正常'],['dark','暗黑'],['auto','跟隨系統']].map(([a,b])=>`<button data-a="theme:${a}" aria-pressed="${(s.theme||'light')==a}">${b}</button>`).join('')}</div><h2 style="margin:34px 0 13px">顏色</h2><button class="timer" data-a="open:pals"><span style="flex:1">預設色系和調色盤</span>${I(ic.next,18)}</button><h2 style="margin:34px 0 13px">行事曆</h2><button class="timer" data-a="agenda"><span style="flex:1">打開 APP 的行事曆</span>${I(ic.next,18)}</button><h2 style="margin:34px 0 13px">Google 行事曆與睡眠</h2>${gset()}
+settings(){const s=S.set;return`${top('設定')}<h2>外觀</h2><div class="seg" style="margin:13px 0 21px">${[['light','正常'],['dark','暗黑'],['auto','跟隨系統']].map(([a,b])=>`<button data-a="theme:${a}" aria-pressed="${(s.theme||'light')==a}">${b}</button>`).join('')}</div>${aset()}<h2 style="margin:34px 0 13px">顏色</h2><button class="timer" data-a="open:pals"><span style="flex:1">預設色系和調色盤</span>${I(ic.next,18)}</button><h2 style="margin:34px 0 13px">行事曆</h2><button class="timer" data-a="agenda"><span style="flex:1">打開 APP 的行事曆</span>${I(ic.next,18)}</button><h2 style="margin:34px 0 13px">Google 行事曆與睡眠</h2>${gset()}
  <h2 style="margin:34px 0 13px">自動填色</h2>${tog('自動填工作和睡眠','auto',s.auto,'從今天開始套用，手動塗的不會被蓋掉')}
  ${s.auto?`<div class="row"><div style="flex:1"><label class="f" for="wf">上班</label><select id="wf" data-s="wf">${opt(5,14,s.wf)}</select></div><div style="flex:1"><label class="f" for="wt">下班</label><select id="wt" data-s="wt">${opt(15,23,s.wt)}</select></div></div><label class="f">工作日</label><div class="row" style="gap:4px">${[1,2,3,4,5,6,0].map(d=>`<button class="chip plain" style="flex:1;padding:0;justify-content:center" data-a="wd:${d}" aria-pressed="${s.wd.includes(d)}">${WD[d]}</button>`).join('')}</div>
  <div class="row"><div style="flex:1"><label class="f" for="sf">睡覺</label><select id="sf" data-s="sf">${opt(0,2,s.sf)}${opt(21,23,s.sf)}</select></div><div style="flex:1"><label class="f" for="st">起床</label><select id="st" data-s="st">${opt(4,12,s.st)}</select></div></div>`:''}
  <label class="f">睡眠顏色</label><div class="seg" style="margin:0"><button data-a="sc:white" aria-pressed="${s.sc=='white'}">白色</button><button data-a="sc:black" aria-pressed="${s.sc=='black'}">黑色</button></div>
- <h2 style="margin:34px 0 13px">隱私與備份</h2><p>方塊、照片、行程和睡眠都只存在這支手機。按下分享時，才會產生一張圖片讓你傳出去。</p><div class="row" style="margin-top:12px"><button class="btn alt" style="flex:1" data-a="backup">備份成檔案</button><label class="btn alt" style="flex:1;text-align:center;cursor:pointer;position:relative">從備份還原<input type="file" id="rs" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;width:100%"></label></div><button class="btn alt w" style="margin-top:12px" data-a="reset">${ui.sure?'再按一次，清除所有紀錄':'清除所有紀錄'}</button>`},
+ <h2 style="margin:34px 0 13px">隱私與備份</h2><p>${Account.user()?CLOUDNOTE:'方塊、照片、行程和睡眠都只存在這支手機。'}按下分享時，才會產生一張圖片讓你傳出去。</p><div class="row" style="margin-top:12px"><button class="btn alt" style="flex:1" data-a="backup">備份成檔案</button><label class="btn alt" style="flex:1;text-align:center;cursor:pointer;position:relative">從備份還原<input type="file" id="rs" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;width:100%"></label></div><button class="btn alt w" style="margin-top:12px" data-a="reset">${ui.sure?'再按一次，清除':'清除'}${Account.on()?'這支手機的紀錄':'所有紀錄'}</button>${Account.user()?'<p class="muted" style="margin-top:8px">會同時登出，雲端的那一份還在。要連雲端一起刪，請用上面的刪除帳號。</p>':''}`},
 special(){const{m,q}=ui.sheet,v=SP(m)[q],f=ui.f;return`${top(SPN[q][0])}<p class="muted" style="margin-bottom:12px">${monName(m)}唯一的一塊，留給${SPN[q][1]}。</p>
  ${f.draft?`<div class="row sp" style="margin-bottom:13px"><span class="muted">上次還沒存好的內容，幫你留著了。</span><button style="min-height:44px;flex:none" data-a="spdrop">丟掉</button></div>`:''}
  <div class="flip" id="flip"><div><label class="spc ${q}">${inFrame(f.img,'你放的照片','點這裡放照片')}<input type="file" id="ph" accept="image/*" style="position:absolute;z-index:4;opacity:0;inset:0;width:100%;height:100%;cursor:pointer" aria-label="上傳照片"></label><button class="spc ${q} back" data-a="flip" inert aria-label="相框背面，點一下翻回正面"><span class="eng"></span></button></div></div>
@@ -520,12 +573,14 @@ spsave(){const{m,q}=ui.sheet,f=ui.f,old=SP(m)[q];document.activeElement?.blur();
  const e=cut&&$(`#view [data-a="special:${m}|${q}"]`);if(!cut)return toast(msg);e?.scrollIntoView({block:'nearest'});reveal({mode:'text',m,q,img:f.img,txt:t,from,to:e?.getBoundingClientRect()}).then(()=>toast(msg))},
 auto(){S.set.auto=!S.set.auto;reauto();render()},wd(d){d=+d;const w=S.set.wd;S.set.wd=w.includes(d)?w.filter(x=>x!=d):[...w,d];reauto();render()},sc(c){S.set.sc=c;render()},theme(t){S.set.theme=t;render()},
 fix(k){ui.sheet=null;ui.tab='today';ui.day=k;render()},
+login(){Account.login()},logout(){Cloud.flush().finally(()=>Account.logout()).then(()=>{render();toast('已登出，紀錄還留在這支手機')})},cloud(){Cloud.check(1)},pick(w){Cloud.pick(w)},dev(){ui.dev=1;render()},
+bye(){if(!ui.bye){ui.bye=1;return render()}ui.bye=0;Account.remove().then(()=>{render();toast('帳號和雲端資料都刪掉了')},()=>{render();toast('沒有刪掉，請檢查網路再試一次')})},
 connect(){G.login('cal','slp')},concal(){G.login('cal')},conslp(){G.login('slp')},sync(){return sync()},
 saveid(){const v=(ui.f.cid||'').trim();if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(v))return toast('ID 的結尾應該是 .apps.googleusercontent.com');G.setId(v);render();toast('存好了，接著按「連接 Google」')},
 gout(){G.logout();S.sync&&(S.sync.ev=[],S.sync.ad=[],S.sync.sl=[]);reauto();S.sync=null;reauto();S.cals={};render();toast('已中斷連接，行程和睡眠也拿掉了')},
 calsel(i){S.cals[i].on=!S.cals[i].on;render();return sync()},
 backup(){return giveFile(new Blob([JSON.stringify(S)],{type:'application/json'}),`emerald-${TODAY}.json`,'備份好了')},
-reset(){if(!ui.sure){ui.sure=true;return render()}G.logout();S=seed();reauto();Object.assign(ui,{tab:'today',day:TODAY,brush:null,sheet:{k:'welcome'},undo:[],bundo:[],guide:null,sure:false});render()},
+reset(){if(!ui.sure){ui.sure=true;return render()}G.logout();Account.logout();Account.forget();S=seed();reauto();Object.assign(ui,{tab:'today',day:TODAY,brush:null,sheet:{k:'welcome'},undo:[],bundo:[],guide:null,sure:false});render()},
 tool(t){ui.tool=t;render()},bead(b){ui.bead=b;ui.tool='put';render()},bundo(){S.board=ui.bundo.pop();render()},bclear(){ui.bundo.push([...S.board]);S.board=Array(256).fill(null);render()},
 guide(g){ui.guide=g||null;ui.sheet=null;if(S.board.some(Boolean)){ui.bundo.push([...S.board]);S.board=Array(256).fill(null)}render()},
 fill(){const n={};tpl(ui.guide,{A:'A',B:'B',C:'C'}).forEach(a=>a&&(n[a]=(n[a]||0)+1));const m=stock(),l=Object.entries(m).filter(a=>a[0]!='sleep'&&!SPN[a[0]]).sort((a,b)=>a[1]-b[1]),p={};for(const[r,q]of Object.entries(n).sort((a,b)=>b[1]-a[1])){const i=l.findIndex(a=>a[1]>=q);p[r]=r=='C'&&m.sleep>=q?'sleep':i<0?null:l.splice(i,1)[0][0]}if(Object.values(p).includes(null))return toast('方塊不夠，可以先拆開一件作品');ui.bundo.push([...S.board]);S.board=tpl(ui.guide,p);render()},
@@ -540,7 +595,7 @@ document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.targe
 document.addEventListener('pointerdown',e=>{if(e.target.id=='sv'){on=true;e.target.setPointerCapture(e.pointerId);mv(e)}});document.addEventListener('pointermove',e=>{if(on&&$('#sv'))mv(e)});for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>on=false)}
 document.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(e.target.id=='sv'&&k){e.preventDefault();const z=(v,d)=>Math.max(0,Math.min(1,v+d*.02));ui.hsv=[ui.hsv[0],z(ui.hsv[1],k[0]),z(ui.hsv[2],k[1])];tune()}});
 document.addEventListener('input',e=>{if(e.target.id=='hue'){ui.hsv[0]=+e.target.value;return tune('hue')}if(e.target.id=='hex'){const v='#'+e.target.value.replace(/[^0-9a-f]/gi,'').toLowerCase();if(v.length==7){ui.f.c=v;ui.hsv=toHsv(v);tune('hex')}return}if(e.target.id=='an')setTimeout(()=>tune('hex'));const f=e.target.dataset.f;if(f){ui.f[f]=e.target.value;if((f=='txt'||f=='fr')&&ui.sheet?.k=='special'){clearTimeout(spT);spT=setTimeout(()=>ui.sheet?.k=='special'&&spDraft(),400);$('#spn').hidden=true}if(f=='txt'&&$('#flip.on'))engFit($('#flip .eng'),ui.f.txt.trim());if(f=='st'&&ui.f.st&&$('#een')&&(toM(ui.f.en||'0:0')||1440)<=toM(ui.f.st))$('#een').value=ui.f.en=toT(Math.min(1440,toM(ui.f.st)+60));if(f=='from'&&+ui.f.to<=+e.target.value){ui.f.to=+e.target.value+1;$('#pt').value=ui.f.to}}});
-document.addEventListener('change',async e=>{const t=e.target;if(t.id=='rs'&&t.files[0]){try{const b=JSON.parse(await t.files[0].text());if(b.v!==1||!b.days||!Array.isArray(b.acts)||!b.acts.every(a=>/^#[0-9a-f]{6}$/i.test(a.c)&&/^\w+$/.test(a.id))||b.ev&&!(Array.isArray(b.ev)&&b.ev.every(okEv)))throw 0;S=b;repal();reauto();ui.sheet=null;ui.day=TODAY;ui.undo=[];render();toast('還原好了')}catch{toast('這不是 EMERALD 的備份檔')}return}if(t.dataset.s){S.set[t.dataset.s]=+t.value;reauto();render()}if(t.id=='hex')tune();
+document.addEventListener('change',async e=>{const t=e.target;if(t.id=='rs'&&t.files[0]){try{const b=JSON.parse(await t.files[0].text());if(!okData(b))throw 0;S=b;repal();reauto();ui.sheet=null;ui.day=TODAY;ui.undo=[];render();toast('還原好了')}catch{toast('這不是 EMERALD 的備份檔')}return}if(t.dataset.s){S.set[t.dataset.s]=+t.value;reauto();render()}if(t.id=='hex')tune();
  if(t.id=='ph'&&t.files[0]){const u=URL.createObjectURL(t.files[0]),i=new Image,f=ui.f,end=m=>{const w=ui.ph;ui.ph=0;URL.revokeObjectURL(u);if(ui.f!=f||ui.sheet?.k!='special')return;if(m)return spNote(m);if(w==2){f.img=pic;A.spsave()}else A.putPh(pic)};let pic;ui.ph=1;spNote('照片處理中');
   i.onload=()=>{try{pic=shrink(i);end()}catch{end('這張照片太大，先截圖再放截圖試試')}};i.onerror=()=>end('這張照片打不開，換 JPG 或 PNG 試試');i.src=u;t.value=''}});
 /* 塗色與拼豆的滑動 */
@@ -571,10 +626,11 @@ setInterval(()=>{if(!$('#core')||drag)return;const e=$('.core .el');if(S.timer&&
 /* 換日、換小時、重新打開 */
 function wake(){const d=TODAY,h=Math.floor(NOW/60);tick();const nd=d!=TODAY;if(nd){reauto();if(ui.day==d)ui.day=TODAY;ui.rk=ui.rev=='day'?add(TODAY,-1):ui.rk;}if(!ui.sheet&&!drag&&ui.story<0&&S.hello!=TODAY&&TODAY>S.first){S.hello=TODAY;ui.sheet={k:'hello'};render()}else if((nd||h!=Math.floor(NOW/60))&&!ui.sheet&&!drag)render();if((G.valid('cal')||G.valid('slp'))&&Date.now()-(S.sync?.at||0)>9e5&&!ui.sheet?.k?.match(/plan|event|special|newact/))sync(1)}
 mq.addEventListener('change',()=>{if(S.set.theme=='auto'&&!drag)render()});
-setInterval(wake,2e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});addEventListener('pageshow',e=>{if(e.persisted)wake()});
-const back=G.arrive();reauto();
+setInterval(wake,2e4);document.addEventListener('visibilitychange',()=>{if(document.hidden)Cloud.flush();else{wake();Cloud.check()}});addEventListener('online',()=>Cloud.check());addEventListener('pageshow',e=>{if(e.persisted)wake()});
+const come=Account.arrive(),back=come?null:G.arrive();reauto();
 if(!localStorage.getItem('emerald-hi')){localStorage.setItem('emerald-hi',1);ui.sheet={k:'welcome'}}
-render();if(back?.err)toast(back.err);
+if(come)ui.sheet=null;render();if(back?.err||come?.err)toast(back?.err||come.err);
+if(come?.token){toast('登入中');Account.enter(come).then(()=>{ui.sheet={k:'settings'};render();return Cloud.check(1)},()=>toast('登入沒有成功，請再試一次'))}else Cloud.check();
 /* 第一次連接或兩張都過期時，接著去換下一張；先讀行事曆拿到帳號，第二次就不用再選 */
 if(back?.next){busy=true;render();G.calendars().catch(()=>{}).then(()=>{busy=false;G.login(back.next)})}
 else if(back?.ok){S.sync&&(S.sync.at=0);S.hello=TODAY;ui.sheet=null;sync(1).then(()=>toast(S.sync?.eCal||S.sync?.eSl?[S.sync.eCal&&'行事曆：'+S.sync.eCal,S.sync.eSl&&'睡眠：'+S.sync.eSl].filter(Boolean).join('　'):`更新好了：${S.sync?.ev.length||0} 個行程、${S.sync?.sl.length||0} 筆睡眠`))}else wake();
