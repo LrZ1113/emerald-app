@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>EMERALD 邀請函</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data:;font-src 'self';object-src 'none';base-uri 'none'">
+<meta name="description" content="一小時，一個方塊。把日子收藏起來。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EMERALD">
+<meta property="og:title" content="EMERALD 邀請函">
+<meta property="og:description" content="一小時，一個方塊。把日子收藏起來。">
+<meta property="og:url" content="https://lrz1113.github.io/emerald-app/invite.html">
+<meta property="og:image" content="https://lrz1113.github.io/emerald-app/invite.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme:dark)">
+<!-- 從這一頁加到主畫面，打開的就是 APP：manifest 的 start_url 指到首頁 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EMERALD">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/cactus.css">
+<style>
+@font-face{font-family:"EMERALD Sans";src:url(fonts/emerald-sans-400.woff2?v=4) format("woff2");font-weight:400;font-display:swap;unicode-range:U+20-7E,U+A0,U+B0,U+D7}
+@font-face{font-family:"EMERALD Sans";src:url(fonts/emerald-sans-700.woff2?v=4) format("woff2");font-weight:700;font-display:swap;unicode-range:U+20-7E,U+A0,U+B0,U+D7}
+:root{--ink:#111;--paper:#fff;--soft:#4d4d4d;--line:#d9d9d9;--m:34px}
+@media(prefers-color-scheme:dark){:root{--ink:#f2f2f2;--paper:#111;--soft:#bdbdbd;--line:#3a3a3a}}
+@media(max-width:374px){:root{--m:21px}h1{font-size:21px!important}.up{padding-top:21px!important}.low{padding:13px 0 21px!important;gap:13px!important}#ring{width:min(100%,40svh)!important}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 "EMERALD Sans","Cactus Classical Serif","Songti TC","PMingLiU",serif;font-synthesis:none;-webkit-tap-highlight-color:transparent}
+h1,h2,p,ol{margin:0;padding:0;font-weight:400}ol{list-style:none}
+svg{display:block}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}#ht:focus{outline:0}.k{white-space:nowrap}
+/* 版面照 APP 的黃金比例：上 1.618、下 1；間距 5 8 13 21 34 55 */
+.page{min-height:100vh;min-height:100svh;max-width:480px;margin:0 auto;padding:0 var(--m) env(safe-area-inset-bottom)}
+#card{display:grid;grid-template-rows:1.618034fr 1fr}
+.up{display:grid;place-items:center;padding-top:34px}
+#ring{width:min(100%,46svh);max-width:360px;aspect-ratio:1}
+#ring path{stroke-width:1}
+#ring text{font-size:34px;fill:var(--ink);font-variant-caps:small-caps;font-weight:700;letter-spacing:.01em}
+.low{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:21px 0 34px;gap:21px;text-align:center}
+h1{font-size:26px;line-height:1.5;text-wrap:balance}h1 span{display:inline-block}
+h2{font-size:21px;line-height:1.35}
+.btn{display:grid;place-items:center;width:100%;min-height:55px;padding:8px 13px;border:1px solid var(--ink);border-radius:0;background:var(--ink);color:var(--paper);font:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}
+#how{padding-top:34px;padding-bottom:34px}
+#how li{display:grid;grid-template-columns:55px 1fr;gap:21px;align-items:center;padding:21px 0;border-bottom:1px solid var(--line)}
+#how ol{margin:21px 0}
+.ic{width:55px;height:55px;border:1px solid var(--line);display:grid;place-items:center}
+.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ic img{width:100%;height:100%;display:block}
+.muted{color:var(--soft);font-size:13px}a.t{color:inherit;text-underline-offset:3px;white-space:nowrap}
+.back{border:0;background:none;color:inherit;font:inherit;min-height:44px;padding:0;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+ #ring .h{opacity:0;animation:in .5s ease-out forwards}
+ #ring text{opacity:0;animation:in .8s 1.7s ease-out forwards}
+ .low>*{opacity:0;animation:up .8s 2s cubic-bezier(.2,.7,.2,1) forwards}.low>*+*{animation-delay:2.25s}
+ .seen *{animation:none!important;opacity:1!important}
+ @keyframes in{to{opacity:1}}@keyframes up{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+}
+</style>
+</head>
+<body>
+<main class="page" id="card">
+ <div class="up"><svg id="ring" viewBox="0 0 360 360" role="img" aria-label="EMERALD"></svg></div>
+ <div class="low"><h1><span>邀請你，</span><span>把每一小時</span><span>收藏成一個方塊</span></h1><a class="btn" id="go" href="#how">加到主畫面</a></div>
+</main>
+<section class="page" id="how" hidden>
+ <h2 id="ht" tabindex="-1">加到主畫面</h2>
+ <ol id="steps"></ol>
+ <p class="muted">用 Google 登入可以備份紀錄，不登入就只留在手機。<a class="t" href="privacy.html">隱私權政策</a></p>
+</section>
+<script>
+const $=q=>document.querySelector(q);
+/* 圓環：和 APP 首頁同一組座標，24 小時一格一格上色 */
+const pt=(r,t)=>{const a=t/12*Math.PI-Math.PI/2;return(180+r*Math.cos(a)).toFixed(1)+' '+(180+r*Math.sin(a)).toFixed(1)},g=.035;
+const wedge=h=>`M${pt(178,h+g)}A178 178 0 0 1 ${pt(178,h+1-g)}L${pt(110,h+1-g*1.618)}A110 110 0 0 0 ${pt(110,h+g*1.618)}Z`;
+const DAY='#fff #fff #fff #fff #fff #fff #fff #fce414 #6b3fa3 #1a5fc8 #1a5fc8 #1a5fc8 #fce414 #1a5fc8 #1a5fc8 #1f9d4d #1f9d4d #e41937 #e41937 #fce414 #f0569a #f0569a #f5831f #42b7ea'.split(' ');
+$('#ring').innerHTML=DAY.map((c,h)=>`<path class="h" style="animation-delay:${h*65}ms" d="${wedge(h)}" fill="${c}" ${c=='#fff'?'stroke="var(--ink)"':''}/>`).join('')+'<text x="180" y="180" text-anchor="middle" dominant-baseline="central">Emerald</text>';
+
+/* 分辨手機和瀏覽器。LINE、IG 這類 APP 裡的瀏覽器不能加到主畫面，也不能用 Google 登入，要先換到 Safari 或 Chrome */
+const U=navigator.userAgent,URL0=location.origin+location.pathname;
+const ios=/iPhone|iPad|iPod/.test(U)||/Macintosh/.test(U)&&navigator.maxTouchPoints>1,pad=ios&&!/iPhone|iPod/.test(U),and=/Android/.test(U);
+const line=/\bLine\//i.test(U),inapp=line||/FBAN|FBAV|FB_IAB|Instagram|Barcelona|Threads|MicroMessenger|Twitter|TikTok|musical_ly|BytedanceWebview|; wv\)/i.test(U)||ios&&!/Safari\//.test(U)&&!navigator.standalone;
+const safari=ios&&!/CriOS|FxiOS|EdgiOS|OPiOS|OPT\//.test(U),ver=+(U.match(/Version\/(\d+)/)||[])[1]||0;
+const I={share:'<path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2"/>',menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',vdots:'<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3"/>',add:'<path d="M4 4h16v16H4zM12 8v8M8 12h8"/>',out:'<path d="M10 4H4v16h16v-6M14 4h6v6M20 4l-9 9"/>',copy:'<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>'};
+const li=(i,t,s='')=>`<li><span class="ic">${i=='app'?'<img src="apple-touch-icon.png" alt="">':`<svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg>`}</span><span>${t.replace(/「[^」]+」/g,'<span class="k">$&</span>')}${s?`<br><span class="muted">${s}</span>`:''}</span></li>`;
+const last=li('app','從主畫面打開 EMERALD'),more='沒看到的話，往下滑或展開更多';
+const go=$('#go');let ask=null;
+
+if(inapp){
+ const name=ios?'Safari':'Chrome';
+ go.textContent=`用${ios||line?'瀏覽器':' Chrome '}打開`;$('#ht').textContent=`先用 ${name} 打開`;
+ if(line){if(!/openExternalBrowser/.test(location.search))go.href=URL0+'?openExternalBrowser=1'}
+ else if(and)go.href=`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(URL0+'#how')};end`;
+ $('#steps').innerHTML=li('dots','按右上角的選單')+li('out',`選「在瀏覽器開啟」或「用 ${name} 開啟」`)+`<li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${I.copy}</svg></span><button class="back" id="cp" style="text-align:left">或是複製連結，貼到 ${name}</button></li>`;
+ $('#cp').onclick=async e=>{try{await navigator.clipboard.writeText(URL0)}catch{const t=document.createElement('textarea');t.value=URL0;document.body.append(t);t.select();document.execCommand('copy');t.remove()}e.target.textContent=`已複製，貼到 ${name}`};
+}else if(ios){
+ $('#steps').innerHTML=(pad?li('share','按上方的「分享」'):!safari||ver&&ver<26?li('share',safari?'按下方的「分享」':'按網址列旁的「分享」'):li(ver==26?'dots':'menu','按網址列旁的選單，再按「分享」'))+li('add','選「加入主畫面」，再按「加入」',more)+last;
+}else if(and){
+ $('#steps').innerHTML=li('vdots','按瀏覽器的選單')+li('add','選「加到主畫面」或「安裝應用程式」')+last;
+}else{go.textContent='打開 EMERALD';go.href='./'}
+
+/* Android 和電腦的 Chrome 可以直接跳出安裝視窗，不用看步驟 */
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(!and&&!ios&&!inapp)go.textContent='加到電腦'});
+addEventListener('appinstalled',()=>{ask=null;go.textContent=and?'裝好了，從主畫面打開':'裝好了，從桌面打開';go.removeAttribute('href')});
+go.addEventListener('click',async e=>{if(!ask)return;e.preventDefault();const a=ask;ask=null;a.prompt();const r=await a.userChoice;if(r.outcome!='accepted'&&and)location.hash='how'});
+
+function show(){const h=location.hash=='#how'&&!!$('#steps').children.length;$('#card').hidden=h;$('#how').hidden=!h;if(h){$('#card').classList.add('seen');scrollTo(0,0);$('#ht').focus({preventScroll:true})}}
+addEventListener('hashchange',show);show();
+</script>
+</body>
+</html>
