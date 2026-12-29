@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>EMERALD 隱私權政策</title>
+<style>
+:root{--bg:#fff;--ink:#111;--soft:#4d4d4d;--line:#d9d9d9}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--ink:#f2f2f2;--soft:#bdbdbd;--line:#3a3a3a}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Songti TC","PMingLiU",serif}
+main{max-width:640px;margin:0 auto;padding:55px 21px 89px}
+h1{font-size:30px;line-height:1.3;margin:0 0 8px}
+h2{font-size:20px;margin:42px 0 8px;padding-top:21px;border-top:1px solid var(--line)}
+p,ul{margin:0 0 13px}ul{padding-left:22px}li{margin-bottom:6px}
+.soft{color:var(--soft)}a{color:inherit;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>EMERALD 隱私權政策</h1>
+<p class="soft">更新日期：2026 年 12 月 29 日</p>
+<p>EMERALD 是一個把每小時變成一個彩色方塊的行事曆 APP。這一頁說明它會用到哪些資料、放在哪裡，以及怎麼刪除。</p>
+
+<h2>用 Google 登入時</h2>
+<p>登入只會取得你的 Google 帳號編號、姓名、email 和大頭照網址，用來建立帳號和認出是你。EMERALD 看不到你的 Google 密碼。</p>
+<p>不登入也可以使用，這時你的紀錄只存在手機裡。</p>
+
+<h2>登入後，會存到雲端的資料</h2>
+<ul>
+<li>你塗的方塊、活動名稱與顏色、計時、設定</li>
+<li>你在 APP 裡自己加的行程與備註</li>
+<li>每月特殊方塊的照片、文字和好友名字</li>
+<li>你在回憶庫做的作品</li>
+</ul>
+<p>這些資料用來備份，讓你換手機時還能拿回來。資料存放在 Supabase 的東京機房，由 Supabase 代為保管。</p>
+
+<h2>只留在手機的資料</h2>
+<p>如果你另外允許 EMERALD 讀取 Google 行事曆或 Google Health 睡眠紀錄，它只會讀取，不會修改。讀到的行程和睡眠紀錄直接從 Google 傳到你的手機，用來顯示方塊，不會上傳到 EMERALD 的雲端。這項功能還在測試，目前只開放給開發者。</p>
+<p>EMERALD 使用從 Google API 取得的資訊時，會遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API 服務使用者資料政策</a>，包括其中的「有限使用」規定。</p>
+
+<h2>誰看得到</h2>
+<ul>
+<li>其他使用者看不到你的資料。只有當你自己按下分享，才會產生一張圖片讓你傳出去。</li>
+<li>管理 EMERALD 的人技術上可以從後台讀取雲端資料。我們只在維護、排除問題或法律要求時才會這樣做。</li>
+<li>我們不會販售你的資料，不會拿來投放廣告，也不會用來訓練 AI。</li>
+</ul>
+<p>APP 的網頁放在 GitHub Pages，登入由 Google 和 Supabase 處理。這些服務可能會依各自的政策記錄 IP 位址等連線資訊。</p>
+
+<h2>保留與刪除</h2>
+<ul>
+<li>雲端資料會保留到你刪除為止。</li>
+<li>刪除帳號：在 APP 的「設定」裡，找到「帳號」，按「刪除帳號」。帳號和雲端資料會一起刪掉，無法復原。</li>
+<li>手機上的紀錄不會跟著刪除。要清除的話，在「設定」最下方清除，或移除 APP。</li>
+<li>取消 Google 授權：到 <a href="https://myaccount.google.com/connections">Google 帳號的第三方連結</a>移除 EMERALD。</li>
+</ul>
+
+<h2>政策變更與聯絡</h2>
+<p>內容有變動時，會更新這一頁和上方的日期。有問題可以到 <a href="https://github.com/LrZ1113/emerald-app/issues">EMERALD 的 GitHub 頁面</a>留言。那裡是公開的，請不要寫下私人資料。</p>
+<p><a href="./">回到 EMERALD</a></p>
+</main>
+</body>
+</html>
