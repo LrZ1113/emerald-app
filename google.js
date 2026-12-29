@@ -45,13 +45,13 @@ window.G = (() => {
     if (!same) { put(); return { err: '登入沒有完成，請再按一次連接' }; }
     if (p.has('error')) {
       put();
-      return { err: p.get('error') === 'access_denied' ? 'Google 沒有允許連接，可以再試一次' : 'Google 登入失敗：' + p.get('error') };
+      return { w, err: p.get('error') === 'access_denied' ? 'Google 沒有允許連接，可以再試一次' : 'Google 登入失敗：' + p.get('error') };
     }
-    const ok = (p.get('scope') || '').split(' ').includes(SCOPE[w]);
+    const first = !g[w]?.ok, ok = (p.get('scope') || '').split(' ').includes(SCOPE[w]);
     g[w] = ok ? { ok, token: p.get('access_token'), exp: Date.now() + (+p.get('expires_in') || 3600) * 1e3 } : { no: true };
     g.ever = true;
     put();
-    return ok ? { ok, next } : { err: '沒有允許讀取' + (w === 'slp' ? '睡眠' : '行事曆') + '，請再連接一次，並在 Google 畫面上勾選允許' };
+    return ok ? { ok, next, w, first } : { w, err: '沒有允許讀取' + (w === 'slp' ? '睡眠' : '行事曆') + '，請再連接一次，並在 Google 畫面上勾選允許' };
   }
 
   async function get(w, url, params = {}) {
@@ -151,6 +151,7 @@ window.G = (() => {
     info: () => ({ id: id(), ever: !!g.ever, cal: !!g.cal?.ok, sleep: !!g.slp?.ok }),
     enable: () => 'https://console.cloud.google.com/apis/library/health.googleapis.com?project=' + id().split('-')[0],
     setId(v) { g = { id: v }; put(); },
+    drop(w) { g[w] = {}; put(); },
     logout() { g = g.id ? { id: g.id } : {}; put(); },
     standalone: () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches,
   };
