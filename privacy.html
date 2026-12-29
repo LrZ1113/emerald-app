@@ -35,13 +35,22 @@ p,ul{margin:0 0 13px}ul{padding-left:22px}li{margin-bottom:6px}
 </ul>
 <p>這些資料用來備份，讓你換手機時還能拿回來。資料存放在 Supabase 的東京機房，由 Supabase 代為保管。</p>
 
+<h2>用戶 ID 與朋友</h2>
+<p>第一次打開朋友功能時，會為你建立一個用戶 ID，並存下你的顯示名稱和 Google 大頭照網址。ID 和名稱都可以自己改。</p>
+<ul>
+<li>知道你完整 ID 的登入使用者，可以看到你的名稱、大頭照和 ID，並送出邀請。看不到你的 email，也不能瀏覽或模糊搜尋使用者。</li>
+<li>邀請和朋友名單只有你和對方看得到。你接受後才會成為朋友，隨時可以刪除。</li>
+<li>成為朋友不會讓對方看到你的方塊、行程或照片。</li>
+<li>為了防止有人大量猜 ID，會暫時記下你查詢的時間，不記錄你查了誰。</li>
+</ul>
+
 <h2>只留在手機的資料</h2>
 <p>如果你另外允許 EMERALD 讀取 Google 行事曆或 Google Health 睡眠紀錄，它只會讀取，不會修改。讀到的行程和睡眠紀錄直接從 Google 傳到你的手機，用來顯示方塊，不會上傳到 EMERALD 的雲端。這項功能還在測試，目前只開放給開發者。</p>
 <p>EMERALD 使用從 Google API 取得的資訊時，會遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API 服務使用者資料政策</a>，包括其中的「有限使用」規定。</p>
 
 <h2>誰看得到</h2>
 <ul>
-<li>其他使用者看不到你的資料。只有當你自己按下分享，才會產生一張圖片讓你傳出去。</li>
+<li>其他使用者看不到你的紀錄。只有當你自己按下分享，才會產生一張圖片讓你傳出去。</li>
 <li>管理 EMERALD 的人技術上可以從後台讀取雲端資料。我們只在維護、排除問題或法律要求時才會這樣做。</li>
 <li>我們不會販售你的資料，不會拿來投放廣告，也不會用來訓練 AI。</li>
 </ul>
@@ -50,7 +59,7 @@ p,ul{margin:0 0 13px}ul{padding-left:22px}li{margin-bottom:6px}
 <h2>保留與刪除</h2>
 <ul>
 <li>雲端資料會保留到你刪除為止。</li>
-<li>刪除帳號：在 APP 的「設定」裡，找到「帳號」，按「刪除帳號」。帳號和雲端資料會一起刪掉，無法復原。</li>
+<li>刪除帳號：在 APP 的「設定」裡，找到「帳號」，按「刪除帳號」。帳號、雲端資料、用戶 ID 和朋友關係會一起刪掉，無法復原。</li>
 <li>手機上的紀錄不會跟著刪除。要清除的話，在「設定」最下方清除，或移除 APP。</li>
 <li>取消 Google 授權：到 <a href="https://myaccount.google.com/connections">Google 帳號的第三方連結</a>移除 EMERALD。</li>
 </ul>

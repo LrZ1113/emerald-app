@@ -6,6 +6,7 @@
 - `google.js`：讀取 Google 行事曆與 Google Health 睡眠（唯讀）
 - `account.js`：用 Google 登入帳號、讀寫自己的雲端資料
 - `supabase/setup.sql`：雲端資料表與「只能讀寫自己的資料」規則
+- `supabase/friends.sql`：用戶 ID、邀請與朋友
 - `config.js`：Google 用戶端 ID 與 Supabase 位址（都可公開）
 - `sw.js`、`manifest.webmanifest`：安裝與離線使用
 

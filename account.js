@@ -75,6 +75,12 @@ window.Account = (() => {
     return x ? JSON.parse(x) : null;
   }
 
+  async function rpc(name, body = {}) {
+    const x = await api('POST', 'rpc/' + name, body);
+    if (x?.error) throw Object.assign(fail(200), { code: x.error });
+    return x;
+  }
+
   const mine = () => 'user_id=eq.' + d.a.uid;
   return {
     on, login, arrive, put, photosOn: C.photos !== false,
@@ -114,6 +120,17 @@ window.Account = (() => {
       const a = d.a;
       delete d.a; delete d.out; put();
       if (a) await fetch(C.url + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: C.key, Authorization: 'Bearer ' + a.at } }).catch(() => {});
+    },
+    /* 朋友。失敗時丟出 Error，code 是 not_found、taken、bad_id、bad_name、self、too_many，或沒有 code（連線問題） */
+    friends: {
+      me: () => rpc('my_profile'), // {id, name, avatar}，第一次會自動產生 ID
+      setId: id => rpc('set_profile', { new_id: id }),
+      setName: name => rpc('set_profile', { new_name: name }),
+      find: id => rpc('find_user', { friend_id: id }), // 多一個 state：none self friend sent received
+      ask: id => rpc('ask_friend', { friend_id: id }),
+      answer: (id, yes) => rpc('answer_friend', { friend_id: id, accept: yes }),
+      remove: id => rpc('remove_friend', { friend_id: id }), // 也用來收回自己送出的邀請
+      list: () => rpc('my_friends'), // [{id, name, avatar, state}]
     },
     async remove() { await api('POST', 'rpc/delete_account', {}); d = {}; put(); },
     forget() { d = {}; put(); },
