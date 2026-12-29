@@ -121,7 +121,7 @@ window.Account = (() => {
       delete d.a; delete d.out; put();
       if (a) await fetch(C.url + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: C.key, Authorization: 'Bearer ' + a.at } }).catch(() => {});
     },
-    /* 朋友。失敗時丟出 Error，code 是 not_found、taken、bad_id、bad_name、self、too_many，或沒有 code（連線問題） */
+    /* 朋友。失敗時丟出 Error，code 是 not_found、taken、bad_id、bad_name、self、too_many、full（等待回覆的邀請已滿 50 個），或沒有 code（連線問題） */
     friends: {
       me: () => rpc('my_profile'), // {id, name, avatar}，第一次會自動產生 ID
       setId: id => rpc('set_profile', { new_id: id }),

@@ -127,7 +127,7 @@ begin
   select * into p from private.profiles where handle = private.clean(friend_id);
   if not found then return json_build_object('error', 'not_found'); end if;
   if p.user_id = me then return json_build_object('error', 'self'); end if;
-  if (select count(*) from private.friends where asked = me and not ok and me in (lo, hi)) >= 50 then return json_build_object('error', 'too_many'); end if;
+  if (select count(*) from private.friends where asked = me and not ok and me in (lo, hi)) >= 50 then return json_build_object('error', 'full'); end if;
   insert into private.friends as f (lo, hi, asked) values (least(me, p.user_id), greatest(me, p.user_id), me)
   on conflict (lo, hi) do update set ok = true where not f.ok and f.asked <> me;
   return json_build_object('id', p.handle, 'name', p.name, 'avatar', p.avatar, 'state', private.rel(me, p.user_id));
