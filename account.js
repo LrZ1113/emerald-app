@@ -79,6 +79,18 @@ window.Account = (() => {
   return {
     on, login, arrive, put, photosOn: C.photos !== false,
     async enter(b) { await enter(b); delete d.out; put(); },
+    /* 登入失敗的原因，附上原始訊息和代碼，方便截圖回報 */
+    why(e) {
+      if (!e.status) return navigator.onLine === false ? '目前沒有網路' : '連不上登入伺服器（' + String(e.message || e).slice(0, 100) + '）';
+      let x = {};
+      try { x = JSON.parse(e.body); } catch {}
+      const m = x.error_description || x.msg || x.message || x.error || '';
+      const t = /audience/i.test(m) ? 'Supabase 裡填的 Client ID 和 APP 用的不一樣'
+        : /nonce/i.test(m) ? '安全碼對不上，請再登入一次'
+        : /not enabled|disabled/i.test(m) ? 'Supabase 還沒有打開這種登入'
+        : e.status === 429 ? '嘗試太多次，請過幾分鐘再試' : '伺服器沒有接受這次登入';
+      return `${t}（代碼 ${e.status}${m ? '：' + m.slice(0, 200) : ''}）`;
+    },
     user: () => d.a || null,
     expired: () => !!d.out,
     meta: () => (d.m ||= {}),
