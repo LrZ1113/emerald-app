@@ -1,4 +1,4 @@
--- EMERALD 用戶 ID 與朋友。先執行過 setup.sql，再把這份整份貼到 SQL Editor 執行；重複執行不會動到資料。
+-- EMERALD 用戶 ID、朋友與朋友動態。先執行過 setup.sql，再把這份整份貼到 SQL Editor 執行；重複執行不會動到資料。
 -- 這些表都不能直接讀寫，只能透過下面的函式，而且每個函式只處理登入者自己的事。
 
 create schema if not exists private;
@@ -31,6 +31,20 @@ create table if not exists private.tries (
 );
 create index if not exists tries_user on private.tries (user_id, at);
 
+-- 使用者自己按下「分享給朋友」的內容，是另外存的一份圖，和備份用的 states、photos 無關
+create table if not exists private.posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references private.profiles (user_id) on delete cascade,
+  kind text not null check (kind in ('day', 'week', 'month', 'gold', 'silver', 'rose')),
+  key text not null check (key ~ case when kind in ('day', 'week') then '^\d{4}-\d\d-\d\d$' else '^\d{4}-\d\d$' end),
+  txt text not null default '' check (char_length(txt) <= 200),
+  img text not null check (octet_length(img) <= 200000 and img ~ '^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$'),
+  at timestamptz not null default clock_timestamp(),
+  unique (user_id, kind, key)
+);
+create index if not exists posts_at on private.posts (user_id, at desc);
+
+alter table private.posts enable row level security;
 alter table private.profiles enable row level security;
 alter table private.friends enable row level security;
 alter table private.tries enable row level security;
@@ -171,10 +185,69 @@ language sql stable security definer set search_path = '' as $$
   where auth.uid() in (f.lo, f.hi)
 $$;
 
+-- 分享給朋友。同一個方塊或同一段回顧再分享一次，會換掉舊的，時間不變
+create or replace function public.share_post(kind text, key text, img text, txt text default '') returns json
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); p uuid;
+begin
+  perform public.my_profile();
+  perform pg_advisory_xact_lock(hashtextextended(me::text, 8));
+  if not exists (select 1 from private.posts o where o.user_id = me and o.kind = $1 and o.key = $2) then
+    if (select count(*) from private.posts o where o.user_id = me) >= 100 then return json_build_object('error', 'posts_full'); end if;
+    if (select count(*) from private.posts o where o.user_id = me and o.at > now() - interval '1 day') >= 20 then return json_build_object('error', 'too_many'); end if;
+  end if;
+  begin
+    insert into private.posts as o (user_id, kind, key, img, txt) values (me, $1, $2, $3, btrim(coalesce($4, '')))
+    on conflict on constraint posts_user_id_kind_key_key do update set img = excluded.img, txt = excluded.txt
+    returning o.id into p;
+  exception when check_violation or not_null_violation then return json_build_object('error', 'bad_post');
+  end;
+  return json_build_object('post', p);
+end $$;
+
+-- 收回自己分享的
+create or replace function public.unshare_post(post uuid) returns json
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from private.posts where id = post and user_id = auth.uid();
+  if not found then return json_build_object('error', 'not_found'); end if;
+  return json_build_object('post', post);
+end $$;
+
+-- 只有本人和互為朋友的人看得到
+create or replace function private.sees(me uuid, owner uuid) returns boolean
+language sql stable security definer set search_path = '' as $$ select coalesce(private.rel(me, owner) in ('self', 'friend'), false) $$;
+
+-- 動態，由新到舊，不含圖片；before 放上一段最後一則的 at，friend_id 只看一個人的（也可以是自己）
+create or replace function public.feed(before timestamptz default null, friend_id text default null) returns json
+language sql stable security definer set search_path = '' as $$
+  select coalesce(json_agg(json_build_object('post', x.id, 'kind', x.kind, 'key', x.key, 'txt', x.txt, 'at', x.at,
+    'id', x.handle, 'name', x.name, 'avatar', x.avatar, 'mine', x.user_id = auth.uid()) order by x.at desc), '[]'::json)
+  from (
+    select o.id, o.user_id, o.kind, o.key, o.txt, o.at, p.handle, p.name, p.avatar
+    from (
+      select auth.uid() as u
+      union select case when f.lo = auth.uid() then f.hi else f.lo end from private.friends f where f.ok and auth.uid() in (f.lo, f.hi)
+    ) w
+    join private.profiles p on p.user_id = w.u
+    join private.posts o on o.user_id = w.u
+    where (before is null or o.at < before) and (friend_id is null or p.handle = private.clean(friend_id))
+    order by o.at desc limit 20
+  ) x
+$$;
+
+-- 一則動態的圖片，滑到才讀
+create or replace function public.post_image(post uuid) returns json
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select json_build_object('img', o.img) from private.posts o where o.id = post and private.sees(auth.uid(), o.user_id)), json_build_object('error', 'not_found'))
+$$;
+
 revoke all on all functions in schema private from public, anon, authenticated;
 revoke all on function public.my_profile(), public.set_profile(text, text), public.find_user(text), public.ask_friend(text),
-  public.answer_friend(text, boolean), public.remove_friend(text), public.my_friends() from public, anon;
+  public.answer_friend(text, boolean), public.remove_friend(text), public.my_friends(),
+  public.share_post(text, text, text, text), public.unshare_post(uuid), public.feed(timestamptz, text), public.post_image(uuid) from public, anon;
 grant execute on function public.my_profile(), public.set_profile(text, text), public.find_user(text), public.ask_friend(text),
-  public.answer_friend(text, boolean), public.remove_friend(text), public.my_friends() to authenticated;
+  public.answer_friend(text, boolean), public.remove_friend(text), public.my_friends(),
+  public.share_post(text, text, text, text), public.unshare_post(uuid), public.feed(timestamptz, text), public.post_image(uuid) to authenticated;
 
 notify pgrst, 'reload schema';

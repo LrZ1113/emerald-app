@@ -131,6 +131,12 @@ window.Account = (() => {
       answer: (id, yes) => rpc('answer_friend', { friend_id: id, accept: yes }),
       remove: id => rpc('remove_friend', { friend_id: id }), // 也用來收回自己送出的邀請
       list: () => rpc('my_friends'), // [{id, name, avatar, state}]
+      /* 動態。kind：day week month gold silver rose；key：日期（週用第一天）或月份；img：JPEG 的 data URL，20 萬字以內
+         錯誤代碼另有 bad_post（格式或大小不對）、posts_full（已分享 100 則）；一天最多新分享 20 則（too_many） */
+      share: (kind, key, img, txt = '') => rpc('share_post', { kind, key, img, txt }), // {post}
+      unshare: post => rpc('unshare_post', { post }),
+      feed: (before = null, id = null) => rpc('feed', { before, friend_id: id }), // 一次最多 20 則 [{post, kind, key, txt, at, id, name, avatar, mine}]
+      image: async post => (await rpc('post_image', { post })).img,
     },
     async remove() { await api('POST', 'rpc/delete_account', {}); d = {}; put(); },
     forget() { d = {}; put(); },
